@@ -5,6 +5,15 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.3.2 — 2026-11-30
+
+**Fixed**
+- **RB / F7 glyph over the clock.** When a page's tab row docks into
+  the header band (Home's What's New / Friends / Recommended, game
+  details), the right-hand shoulder glyph landed on the clock. On the
+  docked ("Floating") row it's now pulled 210px left
+  (`--slc-hdr-clear`). Inferred from class names, not yet probed.
+
 ## v1.3.1 — 2026-11-30
 
 **Fixed**
