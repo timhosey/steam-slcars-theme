@@ -252,6 +252,19 @@ def main():
     if not os.path.isfile(args.script):
         raise SystemExit("✗ %s not found" % args.script)
     expression = open(args.script, encoding="utf-8").read()
+    if "__SLC_MAP__" in expression:
+        # hash → readable module name, from the cached class mapping
+        cache = os.path.join(HERE, ".cache", "stable.json")
+        if not os.path.isfile(cache):
+            raise SystemExit("✗ %s missing — run tools/check-selectors.py --refresh first" % cache)
+        table = {}
+        for names in json.load(open(cache, encoding="utf-8")).values():
+            readable = next((n for n in names[:-1]
+                             if re.fullmatch(r"[a-z][a-z0-9]*_[A-Za-z][A-Za-z0-9-]*", n)
+                             and not n.endswith("_")), None)
+            if readable:
+                table[names[-1]] = readable
+        expression = expression.replace("__SLC_MAP__", json.dumps(table))
 
     found, port = list_targets(args.host, args.port)
     targets = [t for t in found if t.get("type") == "page"]

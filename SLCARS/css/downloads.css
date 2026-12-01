@@ -1,40 +1,204 @@
 /* ══════════════════════════════════════════════════════════════════════
    SLCARS — downloads
    Tabs: main
+
+   The screen as an Okudagram status display:
+     · HERO     the current download's art framed as a viewscreen panel,
+                rounded on the right, sitting on an orange base bar
+     · GRAPH    network bars in blue, disk line in gold, legend swatches
+                matching — the telemetry read-out
+     · STATS    small blue labels over gold tabular values
+     · PROGRESS thick rounded bars: orange download, gold patch/verify
+     · SECTIONS heading with an end-cap, then a solid mauve rule ending
+                in a rounded cap (not a hairline)
+     · ROWS     dark plates with a coloured leading cap; focus turns the
+                cap gold. Action buttons are lozenges.
+
+   Structure isn't probed for this screen yet; selectors are mapped
+   names (checked by tools/check-selectors.py). If a piece doesn't take,
+   run tools/probe-page.js on this screen.
    ══════════════════════════════════════════════════════════════════════ */
 
-.downloads_DownloadsPage {
-  background: var(--slc-void);
+.downloads_DownloadsPage,
+.downloads_View,
+.downloads_ItemListWrapper,
+.downloads_ItemListScrollWrapper,
+.downloads_ItemLists {
+  background: var(--slc-void) !important;
 }
 
-.downloads_SectionTitle {
-  color: var(--c3);
+/* ══ HERO ═══════════════════════════════════════════════════════════ */
+.downloadgraph_HeroContainer {
+  border-radius: 0 28px 28px 0 !important;
+  overflow: hidden !important;
+  box-shadow: inset 0 -6px 0 var(--c2) !important;
+}
+.downloadgraph_GraphAndStats,
+.downloadgraph_RightPanel,
+.downloadgraph_StatsPanel {
+  background: transparent !important;
+}
+
+/* ── graph ───────────────────────────────────────────────────────── */
+.downloadgraph_GraphBar,
+.downloadgraph_GraphBarDownload {
+  background: var(--c5) !important;
+}
+.downloadgraph_GraphBarUpload {
+  background: var(--c4) !important;
+}
+.downloadgraph_GraphBarEmpty {
+  background: var(--slc-track) !important;
+}
+.downloadgraph_GraphLine,
+.downloadgraph_DiskGraph,
+.downloadgraph_DiskGraph path,
+.downloadgraph_GraphLine path {
+  stroke: var(--c3) !important;
+}
+.downloadgraph_DiskPoint {
+  fill: var(--c3) !important;
+  background: var(--c3) !important;
+}
+.downloadgraph_Gradient stop {
+  stop-color: var(--c5) !important;
+}
+/* legend swatches match their series */
+.downloadgraph_LegendBox {
+  border-radius: 2px;
+}
+.downloadgraph_Network .downloadgraph_LegendBox,
+.downloadgraph_Network svg {
+  color: var(--c5) !important;
+  fill: var(--c5) !important;
+  background-color: var(--c5);
+}
+.downloadgraph_Disk .downloadgraph_LegendBox,
+.downloadgraph_Disk svg {
+  color: var(--c3) !important;
+  fill: var(--c3) !important;
+  background-color: var(--c3);
+}
+
+/* ── stats read-out ──────────────────────────────────────────────── */
+.downloadgraph_Label,
+.downloadgraph_LegendText {
+  color: var(--c5) !important;
+  font-size: 0.85em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.downloadgraph_Stat,
+.downloadgraph_ThrottleValue {
+  color: var(--c3) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.downloadgraph_Throttle {
+  color: var(--c5) !important;
+  letter-spacing: 0.08em;
+}
+.downloads_PatchNotes {
+  color: var(--c3) !important;
+}
+
+/* ══ PROGRESS ═══════════════════════════════════════════════════════ */
+.progressbar_ProgressBar,
+.downloads_ProgressBar {
+  height: 8px !important;
+  background: var(--slc-track) !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+.progressbar_ProgressBar > div,
+.downloads_Progress {
+  background: var(--c2) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.progressbar_Percent,
+.progressbar_TimeRemaining,
+.downloads_Percentage,
+.downloads_TimeRemaining,
+.downloads_Value,
+.downloads_Denominator {
+  color: var(--c3) !important;
+  font-variant-numeric: tabular-nums;
+}
+.progressbar_OperationText {
+  color: var(--slc-fg) !important;
+  letter-spacing: 0.06em;
+  text-transform: var(--slc-case);
+}
+.downloads_Error {
+  color: var(--c6) !important;
+}
+
+/* ══ SECTIONS ═══════════════════════════════════════════════════════ */
+.downloads_SectionTitle,
+.downloads_TitleAndCount {
+  color: var(--c3) !important;
   font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.downloads_SectionTitle::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 0.72em;
+  margin-right: 0.45em;
+  vertical-align: 0.02em;
+  border-radius: 999px 3px 3px 999px;
+  background: var(--c2);
+}
+.downloads_Count {
+  color: var(--c5) !important;
+  font-variant-numeric: tabular-nums;
 }
 .downloads_SectionDivider,
 .downloads_Rule {
+  height: 8px !important;
+  min-height: 8px;
   background: var(--c4) !important;
-  height: 4px;
-  border-radius: 2px;
-  opacity: 0.5;
+  border: none !important;
+  border-radius: 3px 999px 999px 3px !important;
+  opacity: 1 !important;
+}
+.downloads_AutoUpdate,
+.downloads_AutoUpdateSettings,
+.downloads_EmptyQueue,
+.downloads_Empty {
+  color: var(--c5) !important;
+  letter-spacing: 0.08em;
 }
 
-/* ── queue rows ──────────────────────────────────────────────────── */
+/* ══ ROWS ═══════════════════════════════════════════════════════════
+   A dark plate with a 12px coloured leading cap. The cap is an inset
+   shadow, so it paints in the row's own left padding and doesn't
+   change Steam's layout.                                            */
 .downloads_SectionItem {
-  background: var(--slc-panel);
-  border-radius: 3px 18px 18px 3px;
+  background: var(--slc-panel) !important;
+  border-radius: 3px 30px 30px 3px !important;
+  box-shadow: inset 12px 0 0 var(--c4) !important;
   margin-bottom: var(--slc-gap);
 }
-.downloads_SectionItem.gpfocus {
-  background: var(--slc-panel-2) !important;
-  box-shadow: inset 5px 0 0 var(--c3) !important;
-}
-/* the active download leads the list in orange */
 .downloads_SectionItem.downloads_Active,
-.downloads_SectionItem.downloads_Downloading {
-  box-shadow: inset 5px 0 0 var(--c2);
+.downloads_SectionItem.downloads_Downloading,
+.downloads_SectionItem.downloads_InProgress {
+  box-shadow: inset 12px 0 0 var(--c2) !important;
 }
-
+.downloads_SectionItem.downloads_Error {
+  box-shadow: inset 12px 0 0 var(--c6) !important;
+}
+.downloads_SectionItem.gpfocus,
+.downloads_SectionItem:focus-within {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 12px 0 0 var(--c3) !important;
+}
+.downloads_AppPortrait {
+  border-radius: 3px 14px 14px 3px !important;
+  overflow: hidden;
+}
 .downloads_Name,
 .downloads_Title {
   color: #fff;
@@ -42,38 +206,35 @@
   letter-spacing: 0.05em;
   font-weight: 600;
 }
-
-/* ── progress ────────────────────────────────────────────────────── */
-.downloads_ProgressBar {
-  background: var(--slc-track) !important;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.downloads_Progress {
-  background: var(--c2) !important;
-}
-.downloads_Percentage,
-.downloads_TimeRemaining,
-.downloads_Value,
-.downloads_Denominator {
-  font-family: var(--slc-mono);
-  color: var(--c3);
+.downloads_StartTime,
+.downloads_State,
+.downloads_Status,
+.downloads_SectionItemStatus {
+  color: var(--c5) !important;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
-.downloads_Error {
-  color: var(--c6) !important;
-}
 
-/* ── buttons ─────────────────────────────────────────────────────── */
+/* ── buttons: lozenges ───────────────────────────────────────────── */
 .downloads_PauseResumeButton,
 .downloads_PlayButton,
-.downloads_Button {
-  background: var(--c4) !important;
+.downloads_Button,
+.downloads_SectionItemButtons .DialogButton,
+.downloads_Buttons .DialogButton,
+.downloadgraph_Button {
+  background: var(--c2) !important;
   color: var(--slc-ink) !important;
-  border-radius: var(--slc-cap) !important;
+  border: none !important;
+  border-radius: 3px 999px 999px 3px !important;
+  box-shadow: none !important;
 }
-.downloads_PauseResumeButton.gpfocus,
-.downloads_PlayButton.gpfocus,
-.downloads_Button.gpfocus {
+:is(.downloads_PauseResumeButton, .downloads_PlayButton, .downloads_Button,
+    .downloads_SectionItemButtons .DialogButton, .downloads_Buttons .DialogButton,
+    .downloadgraph_Button):is(.gpfocus, :focus) {
   background: var(--c3) !important;
+}
+:is(.downloads_PauseResumeButton, .downloads_PlayButton, .downloads_Button,
+    .downloads_SectionItemButtons .DialogButton, .downloadgraph_Button) svg {
+  color: var(--slc-ink) !important;
+  fill: currentColor;
 }

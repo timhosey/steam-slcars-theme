@@ -5,6 +5,28 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.3.0 — 2026-11-30
+
+**Changed**
+- **Downloads screen, LCARS pass.**
+  - Hero: the current download's art becomes a framed panel, rounded on
+    the right, on an orange base bar.
+  - Graph: network bars blue, disk line gold, legend swatches matching.
+  - Stats: small blue labels over gold tabular values.
+  - Progress: thick rounded bars in orange on a dim track (Steam's
+    blue/green gone).
+  - Section headings get the end-cap plate; the hairline rule becomes a
+    solid mauve bar with a rounded end.
+  - Rows: dark plates with a 12px coloured leading cap — orange for the
+    active download, salmon for errors, gold on focus.
+  - Action buttons (download, pause) are lozenges.
+  - Not yet seen on the device.
+
+**Added**
+- `tools/probe-page.js`: one probe for any screen. `cef-dump.py` now
+  injects the hash → name table from the mapping cache, so the dump
+  reads `downloads_SectionItem` rather than hashes.
+
 ## v1.2.6 — 2026-11-30
 
 **Fixed**
