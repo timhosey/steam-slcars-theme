@@ -1,0 +1,153 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — Quick Access menu
+   Tabs: qam (QuickAccess)
+
+   Live structure (dump, resolved):
+     div.BasicUI.quickaccessmenu_Container
+      └ div.quickaccessmenu_QuickAccessMenu
+         └ div.quickaccessmenu_Menu
+            ├ div.quickaccessmenu_Tabs          ← the 48px icon spine
+            │   └ …quickaccessmenu_Tab[.quickaccessmenu_Selected]
+            └ div.quickaccessmenu_PanelOuterNav
+                └ div.quickaccessmenu_AllTabContents
+   ══════════════════════════════════════════════════════════════════════ */
+
+.quickaccessmenu_Container,
+.quickaccessmenu_QuickAccessMenu {
+  background: var(--slc-void) !important;
+}
+
+/* the whole panel opens on a fat orange spine with an elbow top.
+   border-box is load-bearing: the panel has a fixed width, and a 6px
+   border added OUTSIDE it pushed the content past the screen edge —
+   clipped buttons and labels on the right in the first build. */
+.quickaccessmenu_Menu {
+  box-sizing: border-box !important;
+  max-width: 100%;
+  background: var(--slc-void) !important;
+  border-left: 6px solid var(--c2);
+  border-top-left-radius: 34px;
+  border-bottom-left-radius: 34px;
+  overflow: hidden;
+}
+.quickaccessmenu_PanelOuterNav,
+.quickaccessmenu_AllTabContents {
+  box-sizing: border-box !important;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ── tab spine ───────────────────────────────────────────────────── */
+.quickaccessmenu_Tabs {
+  background: var(--slc-void) !important;
+  gap: var(--slc-gap);
+  padding: var(--slc-gap) 0;
+}
+.quickaccessmenu_Tab {
+  background: var(--c1);
+  border-radius: 3px;
+  opacity: 0.45;
+}
+.quickaccessmenu_Tab:nth-child(3n+2) { background: var(--c4); }
+.quickaccessmenu_Tab:nth-child(3n+3) { background: var(--c5); }
+.quickaccessmenu_Tab.quickaccessmenu_Selected,
+.quickaccessmenu_Tab.gpfocus {
+  background: var(--c3) !important;
+  opacity: 1;
+}
+.quickaccessmenu_Tab svg {
+  color: var(--slc-ink) !important;
+  fill: currentColor;
+}
+
+/* ── title + section headers ────────────────────────────────────────── */
+.quickaccessmenu_Title {
+  color: var(--c3);
+  font-weight: 600;
+}
+.quickaccesscontrols_PanelSectionTitle,
+.quickaccessmenu_PanelSectionTitle {
+  display: flex;
+  align-items: center;
+  color: var(--c3);
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+.quickaccesscontrols_PanelSectionTitle::after,
+.quickaccessmenu_PanelSectionTitle::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  margin-left: 10px;
+  border-radius: 2px;
+  background: var(--c4);
+  opacity: 0.5;
+}
+
+/* ── rows ────────────────────────────────────────────────────────── */
+.gamepaddialog_Field {
+  box-sizing: border-box;
+  max-width: 100%;
+  background: var(--slc-panel);
+  border-radius: 3px 16px 16px 3px;
+  margin-bottom: var(--slc-gap);
+}
+/* long plugin / setting names truncate instead of running off */
+.gamepaddialog_FieldLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gamepaddialog_Field.gpfocus,
+.gamepaddialog_Field.gamepaddialog_HighlightOnFocus.gpfocus {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 5px 0 0 var(--c3) !important;
+}
+.gamepaddialog_FieldLabel {
+  color: var(--slc-fg);
+}
+.gamepaddialog_FieldDescription {
+  font-family: var(--slc-mono);
+  font-size: 0.85em;
+  color: var(--c5);
+}
+
+/* ── sliders ─────────────────────────────────────────────────────── */
+.gamepadslider_SliderTrack {
+  background: var(--slc-track) !important;
+  border-radius: 7px;
+}
+.gamepadslider_SliderTrack::before {
+  background: var(--c2) !important;
+}
+.gamepadslider_SliderHandle {
+  background: var(--c3) !important;
+  border: none !important;
+  box-shadow: 0 0 0 3px var(--slc-void);
+}
+.gamepadslider_SliderNotchTick.gamepadslider_TickActive {
+  background: var(--c3) !important;
+}
+.gamepadslider_EditableValue,
+.gamepadslider_DescriptionValue {
+  font-family: var(--slc-mono);
+  color: var(--c3);
+}
+
+/* ── battery read-out ────────────────────────────────────────────── */
+.quickaccesscontrols_BatteryPercentageLabel,
+.quickaccessmenu_BatteryPercentageLabel {
+  font-family: var(--slc-mono);
+  color: var(--c3);
+  font-variant-numeric: tabular-nums;
+}
+.quickaccesscontrols_LowBattery,
+.quickaccessmenu_LowBattery {
+  color: var(--c6) !important;
+}
+
+/* ── footer legend inside the panel ──────────────────────────────── */
+.footer_QuickAccessFooter {
+  background: var(--slc-void) !important;
+  border-top: 4px solid var(--c2);
+}

@@ -1,0 +1,110 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — on-screen keyboard
+   Tabs: all (the keyboard can surface over any tab)
+
+   ⚠ POINTS SHOP KEYBOARD SKINS
+   Steam lets you equip keyboard themes from the Points Shop. They paint
+   keys with their own borders, glows, background images and animated
+   effect layers — the cyan neon outline in the first screenshots was
+   one. So every key property the skins touch is overridden explicitly
+   here; anything left unset, the skin keeps.
+
+   Keys read Steam's --keycap-bg / --keycap-fg, which shared.css already
+   re-points at the palette.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── the board ───────────────────────────────────────────────────── */
+.virtualkeyboard_Keyboard {
+  background: var(--slc-void) !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: 6px solid var(--c2) !important;
+  border-radius: 26px 26px 6px 6px !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7) !important;
+  padding: 8px 10px !important;
+}
+
+/* skin effect layers: glow, shine, pulse, particle overlays */
+.virtualkeyboard_Effect,
+.virtualkeyboard_glow,
+.virtualkeyboard_shine,
+.virtualkeyboard_pulse {
+  display: none !important;
+  animation: none !important;
+}
+
+/* ── every key: strip the skin, lay down an LCARS plate ─────────────── */
+.virtualkeyboard_KeyboardKey {
+  background: color-mix(in srgb, var(--c2) 14%, #000) !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  color: var(--slc-fg) !important;
+  border-radius: 2px 12px 12px 2px !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background 0.08s linear;
+}
+/* skins sometimes paint inner layers too */
+.virtualkeyboard_KeyboardKey > *,
+.virtualkeyboard_KeyboardKey::before,
+.virtualkeyboard_KeyboardKey::after {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+}
+.virtualkeyboard_KeyboardKeyHitArea {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ── modifier and action keys take palette colours, so the board reads
+   as an LCARS panel rather than a grid of identical tiles ─────────── */
+.virtualkeyboard_KeyboardLeftShift,
+.virtualkeyboard_KeyboardRightShift,
+.virtualkeyboard_KeyboardCapsKey,
+.virtualkeyboard_KeyboardTabKey,
+.virtualkeyboard_KeyboardMetaKey {
+  background: var(--c4) !important;
+  color: var(--slc-ink) !important;
+  font-weight: 600;
+}
+.virtualkeyboard_KeyboardEnter,
+.virtualkeyboard_KeyboardBackspace {
+  background: var(--c1) !important;
+  color: var(--slc-ink) !important;
+  font-weight: 600;
+}
+.virtualkeyboard_KeyboardSpacebar {
+  background: color-mix(in srgb, var(--c2) 22%, #000) !important;
+  border-radius: 2px 22px 22px 2px !important;
+}
+
+/* toggled modifiers */
+.virtualkeyboard_ShiftActive .virtualkeyboard_KeyboardLeftShift,
+.virtualkeyboard_ShiftActive .virtualkeyboard_KeyboardRightShift,
+.virtualkeyboard_KeyboardKey.virtualkeyboard_ToggleOn {
+  background: var(--c2) !important;
+  color: var(--slc-ink) !important;
+}
+
+/* focus and press win over everything */
+.virtualkeyboard_KeyboardKey.virtualkeyboard_Focused,
+.virtualkeyboard_KeyboardKey.gpfocus,
+.virtualkeyboard_KeyboardKey.virtualkeyboard_PressedDown {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+}
+
+/* secondary glyphs */
+.virtualkeyboard_ShiftedLabel,
+.virtualkeyboard_AltGrLabel,
+.virtualkeyboard_InactiveLabel {
+  color: var(--c5) !important;
+  opacity: 0.85;
+}

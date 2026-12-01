@@ -1,0 +1,1284 @@
+<title>SLCARS Theme Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ──────────────────────────────────────────────────────────────────────
+   LAYOUT CONCEPT: a bezel-framed 16:10 "Deck screen" sits under an LCARS
+   control console. The screen's own units are em, driven by a JS-measured
+   base font size, so the mock is resolution-independent — 1em scales with
+   the stage, exactly like designing against a 1280x800 panel.
+
+   Everything inside .screen is deliberately written in the CEF 85
+   (Chromium 85) CSS subset that Steam's client supports, so it ports
+   straight into the real theme: no aspect-ratio, no :is(), no inset
+   shorthand, no container queries, no color-mix, no text-wrap.
+   ────────────────────────────────────────────────────────────────────── */
+:root{
+  color-scheme: dark;
+
+  /* ── Okudagram palette: TNG-era default ── */
+  --lc-void:    #000000;
+  --lc-peach:   #ff9c5a;
+  --lc-orange:  #ff7700;
+  --lc-gold:    #ffcc66;
+  --lc-mauve:   #cc99cc;
+  --lc-lilac:   #9d8ad6;
+  --lc-blue:    #7a9cff;
+  --lc-ice:     #a8d4ff;
+  --lc-salmon:  #cc6677;
+  --lc-red:     #dd4444;
+  --lc-text:    #ffcf9a;
+
+  /* page chrome — a cool near-black biased toward the accent, not pure grey */
+  --pg-bg:      #07070a;
+  --pg-panel:   #101019;
+  --pg-line:    #24243a;
+  --pg-dim:     #8b8ba6;
+  --pg-fg:      #e8e4f2;
+
+  /* ── type ── */
+  --f-lcars: "Antonio", "Oswald", "Helvetica Neue Condensed", "Arial Narrow", sans-serif;
+  --f-mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html,body{background:var(--pg-bg)}
+body{
+  margin:0;
+  font-family:var(--f-lcars);
+  color:var(--pg-fg);
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+
+.wrap{
+  max-width:1240px;
+  margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:28px 56px;
+}
+
+/* ═══════════════ page masthead ═══════════════ */
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;margin-bottom:22px}
+.masthead h1{
+  font-size:clamp(28px,5vw,46px);
+  line-height:.92;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+  font-weight:700;
+  margin:0;
+  color:var(--lc-peach);
+}
+.masthead .sub{
+  font-family:var(--f-mono);
+  font-size:11.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--pg-dim);
+  max-width:48ch;
+  line-height:1.65;
+  min-width:0;
+}
+
+/* ═══════════════ control console ═══════════════ */
+.console{
+  border:1px solid var(--pg-line);
+  border-radius:4px 18px 18px 4px;
+  background:var(--pg-panel);
+  padding:16px 18px;
+  margin-bottom:26px;
+}
+.console-hd{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+  font-size:13px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--lc-gold);
+}
+.console-hd::after{content:"";flex:1;height:3px;border-radius:2px;background:var(--pg-line)}
+.console-hd .code{font-family:var(--f-mono);font-size:10px;color:var(--pg-dim);letter-spacing:.1em}
+
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:16px 20px}
+.ctrl{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ctrl > label,.ctrl .lbl{
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--pg-dim);
+}
+.ctrl select{
+  font-family:var(--f-lcars);font-size:15px;letter-spacing:.07em;text-transform:uppercase;
+  background:#1a1a28;color:var(--lc-peach);
+  border:1px solid var(--pg-line);border-radius:3px 11px 11px 3px;
+  padding:7px 10px;width:100%;cursor:pointer;
+}
+.ctrl input[type=range]{width:100%;accent-color:var(--lc-orange);cursor:pointer}
+.ctrl .val{font-family:var(--f-mono);font-size:10px;color:var(--lc-gold)}
+.toggles{display:flex;flex-wrap:wrap;gap:7px}
+.tgl{
+  font-family:var(--f-lcars);font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+  background:#1a1a28;color:var(--pg-dim);
+  border:1px solid var(--pg-line);border-radius:3px 11px 11px 3px;
+  padding:6px 13px;cursor:pointer;
+}
+.tgl[aria-pressed=true]{background:var(--lc-orange);border-color:var(--lc-orange);color:#1a0d00;font-weight:600}
+.tgl:focus-visible,.ctrl select:focus-visible,.viewtab:focus-visible,.tgl:focus-visible{outline:2px solid var(--lc-ice);outline-offset:2px}
+
+/* ═══════════════ view tabs ═══════════════ */
+.viewtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.viewtab{
+  font-family:var(--f-lcars);font-size:14px;letter-spacing:.11em;text-transform:uppercase;
+  background:#15151f;color:var(--pg-dim);
+  border:1px solid var(--pg-line);border-radius:3px 13px 13px 3px;
+  padding:7px 15px;cursor:pointer;
+}
+.viewtab[aria-selected=true]{background:var(--lc-mauve);border-color:var(--lc-mauve);color:#1a0a1a;font-weight:600}
+
+/* ═══════════════ the stage (16:10 Deck panel) ═══════════════ */
+.stage-shell{
+  border:1px solid var(--pg-line);border-radius:10px;background:#000;
+  padding:9px;max-width:100%;
+}
+.stage{position:relative;width:100%;height:0;padding-bottom:62.5%;overflow:hidden;background:#000}
+.screen{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  font-size:16px; /* replaced by JS: stage width / 80 */
+  background:var(--lc-void);
+  overflow:hidden;
+  font-family:var(--f-lcars);
+  color:var(--lc-text);
+  letter-spacing:.045em;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LCARS COMPONENT VOCABULARY  — this is the part that becomes the theme
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* palettes: swap the six working slots, nothing else changes */
+.screen{
+  --c1:var(--lc-peach); --c2:var(--lc-orange); --c3:var(--lc-gold);
+  --c4:var(--lc-mauve);  --c5:var(--lc-blue);   --c6:var(--lc-salmon);
+  --fg:var(--lc-text);
+  --elbow:3.4em;      /* outer sweep radius  */
+  --elbow-in:1.1em;   /* inner notch radius  */
+  --rail:7.2em;       /* left rail width     */
+  --bar:1.6em;        /* standard bar height */
+  --gap:.34em;        /* the signature hairline gap between all plates */
+}
+.screen[data-palette=voyager]{
+  --c1:#c89d6a; --c2:#a86a3c; --c3:#e0c080;
+  --c4:#8e7fb8; --c5:#6b8fc4; --c6:#b5705f; --fg:#e6cfae;
+}
+.screen[data-palette=lcars24]{
+  --c1:#ffcc66; --c2:#ff9c5a; --c3:#fff3b0;
+  --c4:#cc99cc; --c5:#a8d4ff; --c6:#cc6677; --fg:#ffe9c2;
+}
+.screen[data-palette=alert]{
+  --c1:#dd4444; --c2:#8e1b1b; --c3:#ff9c5a;
+  --c4:#cc6677; --c5:#aa3344; --c6:#ff5555; --fg:#ffc9c9;
+}
+.screen[data-palette=ds9]{
+  --c1:#7a9cff; --c2:#4a63c8; --c3:#a8d4ff;
+  --c4:#9d8ad6; --c5:#5fb0c0; --c6:#cc99cc; --fg:#d4e4ff;
+}
+
+/* ── the frame: rail + elbows wrapping a content well ── */
+.lc-frame{position:absolute;top:0;left:0;right:0;bottom:0;padding:.55em}
+.screen[data-rail="0"] .lc-rail,
+.screen[data-rail="0"] .lc-elbow-arm{display:none}
+
+/* top-left elbow: one plate, huge outer radius, inner corner punched out */
+.lc-elbow{
+  position:absolute;top:.55em;left:.55em;
+  width:var(--rail);height:4.6em;
+  background:var(--c2);
+  border-top-left-radius:var(--elbow) calc(var(--elbow) * .78);
+}
+.lc-elbow::after{
+  content:"";position:absolute;
+  left:var(--rail);top:var(--bar);right:0;bottom:0;
+  background:var(--lc-void);
+  border-top-left-radius:var(--elbow-in);
+}
+/* horizontal arm sweeping right off the elbow */
+.lc-elbow-arm{
+  position:absolute;top:.55em;left:calc(.55em + var(--rail) + var(--gap));right:.55em;
+  height:var(--bar);
+  display:flex;gap:var(--gap);
+}
+.lc-elbow-arm .seg{background:var(--c2);min-width:0;overflow:hidden}
+.lc-elbow-arm .seg.a{flex:0 0 2.2em}
+.lc-elbow-arm .seg.b{flex:1;background:var(--c1)}
+.lc-elbow-arm .seg.c{flex:0 0 5.5em;background:rgba(255,255,255,.09)}
+.lc-elbow-arm .seg.c > i{background:var(--c3)}
+.lc-elbow-arm .seg.d{
+  flex:0 0 12em;background:var(--c4);
+  border-top-right-radius:calc(var(--bar)/2);border-bottom-right-radius:calc(var(--bar)/2);
+  text-align:right;padding-right:.9em;line-height:var(--bar);
+  font-size:.76em;color:#1a0a1a;font-weight:600;text-transform:uppercase;
+  letter-spacing:.06em;white-space:nowrap;text-overflow:ellipsis;
+}
+
+/* the left rail: stacked blocks of varying height, each with its code */
+.lc-rail{
+  position:absolute;left:.55em;top:calc(.55em + 4.6em + var(--gap));bottom:.55em;
+  width:var(--rail);
+  display:flex;flex-direction:column;gap:var(--gap);
+}
+.lc-block{
+  position:relative;background:var(--c1);
+  text-align:right;padding:.2em .7em .25em 0;
+  font-size:.82em;line-height:1;color:#1a0d00;font-weight:600;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  overflow:hidden;cursor:default;
+}
+.lc-block.n2{background:var(--c4)}
+.lc-block.n3{background:var(--c3)}
+.lc-block.n4{background:var(--c5)}
+.lc-block.n5{background:var(--c6)}
+.lc-block.n6{background:var(--c2)}
+.lc-block .nm{font-size:.78em;letter-spacing:.06em;opacity:.72;white-space:nowrap}
+.lc-block .cd{font-family:var(--f-mono);font-size:.74em;letter-spacing:0}
+/* bottom-left elbow closes the rail */
+.lc-block.foot{
+  flex:0 0 3.2em;background:var(--c2);
+  border-bottom-left-radius:var(--elbow) calc(var(--elbow) * .78);
+}
+
+/* ── the content well ── */
+.lc-well{
+  position:absolute;
+  left:calc(.55em + var(--rail) + var(--gap));
+  top:calc(.55em + var(--bar) + var(--gap));
+  right:.55em;bottom:.55em;
+  overflow:hidden;
+}
+.screen[data-rail="0"] .lc-well{left:.55em;top:.55em}
+
+/* ── reusable primitives ── */
+.lc-bar{height:var(--bar);display:flex;gap:var(--gap);margin-bottom:var(--gap)}
+.lc-bar > *{min-width:0}
+.lc-capL{border-top-left-radius:calc(var(--bar)/2);border-bottom-left-radius:calc(var(--bar)/2)}
+.lc-capR{border-top-right-radius:calc(var(--bar)/2);border-bottom-right-radius:calc(var(--bar)/2)}
+.lc-pill{
+  border-radius:calc(var(--bar)/2);
+  background:var(--c1);color:#1a0d00;
+  padding:0 1.1em;line-height:var(--bar);
+  font-size:.9em;text-transform:uppercase;font-weight:600;letter-spacing:.09em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lc-hdr{
+  font-size:1.5em;line-height:1.05;text-transform:uppercase;
+  color:var(--c3);font-weight:500;letter-spacing:.07em;margin:0;
+}
+.lc-label{
+  font-family:var(--f-mono);font-size:.68em;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--c5);
+}
+.lc-num{font-family:var(--f-mono);font-size:.7em;color:var(--c1);opacity:.8;letter-spacing:0}
+
+/* animated activity bars — the LCARS "something is computing" tell */
+.lc-live > i{display:block;height:100%;background:var(--c5);width:40%;animation:lcpulse 2.4s ease-in-out infinite}
+.lc-live.d2 > i{animation-duration:3.1s;animation-delay:-.6s;background:var(--c3)}
+.lc-live.d3 > i{animation-duration:1.9s;animation-delay:-1.2s;background:var(--c4)}
+@keyframes lcpulse{0%,100%{width:22%}50%{width:88%}}
+.screen[data-motion="0"] .lc-live > i{animation:none;width:62%}
+@media (prefers-reduced-motion:reduce){.lc-live > i{animation:none;width:62%}}
+
+/* CRT scanline overlay */
+.lc-scan{
+  position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:40;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.26) 2px 4px);
+}
+.screen[data-scan="0"] .lc-scan{display:none}
+
+/* ══════════════════════ VIEW: HOME ══════════════════════ */
+.v{display:none;position:absolute;top:0;left:0;right:0;bottom:0}
+.v.on{display:block}
+
+.home-hero{
+  position:relative;height:47%;
+  border-top-right-radius:1.4em;overflow:hidden;
+  margin-bottom:var(--gap);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1em 1.2em;
+}
+.home-hero .art{position:absolute;top:0;left:0;right:0;bottom:0;z-index:0}
+.home-hero .scrim{
+  position:absolute;top:0;left:0;right:0;bottom:0;z-index:1;
+  background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 100%);
+}
+.home-hero .inner{position:relative;z-index:2}
+.home-hero h2{
+  margin:0 0 .15em;font-size:2.3em;line-height:.95;text-transform:uppercase;
+  color:#fff;font-weight:700;letter-spacing:.03em;
+}
+.home-hero .meta{display:flex;flex-wrap:wrap;gap:.9em;align-items:center}
+
+.shelf-hd{display:flex;align-items:center;gap:.6em;margin:.5em 0 .45em}
+.shelf-hd .lc-hdr{font-size:1.05em}
+.shelf-hd .rule{flex:1;height:.3em;border-radius:.15em;background:var(--c4);opacity:.55}
+
+.shelf{display:flex;gap:.55em;overflow:hidden}
+.cap{
+  flex:0 0 7.4em;height:4.3em;position:relative;overflow:hidden;
+  border-radius:.2em .9em .9em .2em;
+}
+.cap .art{position:absolute;top:0;left:0;right:0;bottom:0}
+.cap .nm{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:.3em .5em;font-size:.72em;line-height:1.08;text-transform:uppercase;
+  color:#fff;font-weight:600;
+  background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,0));
+}
+.cap.sel{box-shadow:0 0 0 .22em var(--c3)}
+.cap.sel::after{
+  content:"";position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;
+  border-radius:.2em .9em .9em .2em;border:.1em solid rgba(255,255,255,.35);
+}
+
+/* ══════════════════════ VIEW: LIBRARY ══════════════════════ */
+.lib{display:flex;gap:.6em;position:absolute;top:0;left:0;right:0;bottom:0}
+.lib-nav{flex:0 0 9em;display:flex;flex-direction:column;gap:var(--gap)}
+.lib-nav .item{
+  background:var(--c4);color:#1a0a1a;
+  padding:.3em .7em;font-size:.84em;text-transform:uppercase;font-weight:600;
+  border-radius:.2em .8em .8em .2em;line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lib-nav .item.on{background:var(--c3)}
+.lib-nav .item.q{background:var(--c1);opacity:.55}
+.lib-nav .spacer{flex:1}
+.lib-grid{
+  flex:1;min-width:0;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;
+  align-content:start;
+}
+.vcap{position:relative;height:0;padding-bottom:148%;overflow:hidden;border-radius:.2em .9em .9em .2em}
+.vcap .art{position:absolute;top:0;left:0;right:0;bottom:0}
+.vcap .nm{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:.35em .45em;font-size:.68em;line-height:1.05;text-transform:uppercase;
+  color:#fff;font-weight:600;
+  background:linear-gradient(to top,rgba(0,0,0,.92) 20%,rgba(0,0,0,0));
+}
+.vcap.sel{box-shadow:0 0 0 .22em var(--c3)}
+
+/* ══════════════════════ VIEW: GAME PAGE ══════════════════════ */
+.gp{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+.gp-hero{
+  position:relative;flex:0 0 46%;overflow:hidden;
+  border-top-right-radius:1.4em;margin-bottom:var(--gap);
+  display:flex;align-items:flex-end;padding:1em 1.2em;
+}
+.gp-hero .art{position:absolute;top:0;left:0;right:0;bottom:0}
+.gp-hero .scrim{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(to top,rgba(0,0,0,.94),rgba(0,0,0,.2) 60%,rgba(0,0,0,0));
+}
+.gp-hero .inner{position:relative;z-index:2;width:100%}
+.gp-hero h2{margin:0 0 .3em;font-size:2.1em;line-height:.95;text-transform:uppercase;color:#fff;font-weight:700}
+.gp-actions{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.btn-play{
+  background:var(--c3);color:#1a0d00;
+  border-radius:calc(var(--bar)/2);
+  padding:0 1.8em;line-height:2.1em;
+  font-size:1.05em;text-transform:uppercase;font-weight:700;letter-spacing:.14em;
+}
+.gp-body{flex:1;display:flex;gap:.6em;min-height:0}
+.gp-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+.gp-col.side{flex:0 0 11em}
+.panel{background:rgba(255,255,255,.045);border-radius:.2em .9em .9em .2em;padding:.6em .8em;min-width:0}
+.panel h3{margin:0 0 .4em;font-size:.82em;letter-spacing:.15em;text-transform:uppercase;color:var(--c5);font-weight:500;font-family:var(--f-mono)}
+.kv{display:flex;justify-content:space-between;gap:.8em;font-size:.86em;line-height:1.65}
+.kv .k{color:var(--fg);opacity:.72;text-transform:uppercase}
+.kv .v{color:var(--c3);font-family:var(--f-mono);font-size:.82em}
+.ach{display:flex;gap:.35em;margin-top:.1em}
+.ach span{flex:1;height:1.5em;border-radius:.15em;background:var(--c4);opacity:.3}
+.ach span.got{opacity:1}
+
+/* ══════════════════════ VIEW: QUICK ACCESS ══════════════════════ */
+.qam-bg{position:absolute;top:0;left:0;right:0;bottom:0;opacity:.3}
+.qam-dim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.62)}
+.qam{
+  position:absolute;top:.55em;right:.55em;bottom:.55em;
+  width:25em;max-width:62%;
+  background:var(--lc-void);
+  border-radius:1.6em .4em .4em 1.6em;
+  border-left:.28em solid var(--c2);
+  padding:.7em .8em .7em 1em;
+  display:flex;flex-direction:column;gap:var(--gap);
+  overflow:hidden;z-index:3;
+}
+.qam-tabs{display:flex;gap:var(--gap)}
+.qam-tabs .t{
+  flex:1;height:1.5em;border-radius:.15em;background:var(--c1);opacity:.4;
+}
+.qam-tabs .t.on{opacity:1;background:var(--c3)}
+.qam-sec{margin-top:.25em}
+.qam-sec .hd{
+  display:flex;align-items:center;gap:.5em;margin-bottom:.35em;
+}
+.qam-sec .hd .t{font-size:.95em;text-transform:uppercase;color:var(--c3);letter-spacing:.11em}
+.qam-sec .hd .rule{flex:1;height:.22em;background:var(--c4);opacity:.5;border-radius:.11em}
+.slider{display:flex;align-items:center;gap:.5em;margin-bottom:.3em}
+.slider .nm{flex:0 0 6.5em;font-size:.84em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden}
+.slider .track{flex:1;height:.85em;border-radius:.42em;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.slider .fill{position:absolute;top:0;left:0;bottom:0;background:var(--c2);border-radius:.42em}
+.slider .pct{flex:0 0 2.6em;text-align:right;font-family:var(--f-mono);font-size:.74em;color:var(--c3)}
+.stat-row{display:flex;gap:var(--gap);margin-bottom:var(--gap)}
+.stat{
+  flex:1;background:rgba(255,255,255,.05);border-radius:.15em .6em .6em .15em;
+  padding:.35em .55em;min-width:0;
+}
+.stat .n{font-size:1.25em;line-height:1;color:var(--c3);font-variant-numeric:tabular-nums}
+.stat .l{font-family:var(--f-mono);font-size:.62em;letter-spacing:.14em;text-transform:uppercase;color:var(--c5);margin-top:.15em}
+
+/* ══════════════════════ VIEW: MAIN MENU ══════════════════════ */
+.mm{
+  position:absolute;top:.55em;left:.55em;bottom:.55em;
+  width:21em;max-width:56%;
+  background:var(--lc-void);
+  border-radius:.4em 1.6em 1.6em .4em;
+  border-right:.28em solid var(--c2);
+  padding:.7em 1em .7em .8em;z-index:3;
+  display:flex;flex-direction:column;gap:var(--gap);
+}
+.mm-item{
+  display:flex;align-items:center;gap:.7em;
+  background:var(--c1);color:#1a0d00;
+  border-radius:.2em 1em 1em .2em;
+  padding:.3em .9em;font-size:1.02em;text-transform:uppercase;font-weight:600;
+  line-height:1.6;letter-spacing:.08em;
+}
+.mm-item .ic{
+  flex:0 0 1.1em;height:1.1em;border-radius:.12em;
+  background:rgba(0,0,0,.35);
+}
+.mm-item.on{background:var(--c3)}
+.mm-item.n2{background:var(--c4);color:#1a0a1a}
+.mm-item.n3{background:var(--c5);color:#06102a}
+.mm-item.n4{background:var(--c6);color:#2a0810}
+.mm-spacer{flex:1}
+.mm-foot{display:flex;gap:var(--gap);align-items:stretch}
+.mm-foot .cell{
+  flex:1;background:var(--c2);color:#1a0d00;
+  border-radius:.2em .8em .8em .2em;
+  padding:.25em .7em;min-width:0;
+}
+.mm-foot .cell .l{font-family:var(--f-mono);font-size:.6em;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.mm-foot .cell .n{font-size:1.1em;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ══════════════════════ VIEW: ACHIEVEMENTS ══════════════════════ */
+.ach-top{display:flex;align-items:flex-end;gap:.8em;margin-bottom:.5em}
+.ach-top .lc-hdr{font-size:1.35em}
+.ach-top .rule{flex:1;height:.3em;border-radius:.15em;background:var(--c4);opacity:.55}
+.ach-meter{height:1.1em;border-radius:.55em;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:.6em;position:relative}
+.ach-meter > i{position:absolute;top:0;left:0;bottom:0;background:var(--c3);border-radius:.55em;width:68%}
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;align-content:start}
+.ach-card{
+  display:flex;gap:.55em;align-items:center;min-width:0;
+  background:rgba(255,255,255,.05);border-radius:.15em .8em .8em .15em;padding:.4em .6em;
+}
+.ach-card .badge{flex:0 0 2.1em;height:2.1em;border-radius:.15em .7em .7em .15em;background:var(--c4)}
+.ach-card .tx{min-width:0}
+.ach-card .tx .n{font-size:.82em;line-height:1.1;text-transform:uppercase;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ach-card .tx .p{font-family:var(--f-mono);font-size:.64em;letter-spacing:.1em;color:var(--c5);margin-top:.15em}
+.ach-card.locked{opacity:.38}
+.ach-card.locked .badge{background:rgba(255,255,255,.2)}
+.ach-card.rare .badge{background:var(--c3)}
+
+/* ══════════════════════ VIEW: NOTIFICATIONS ══════════════════════ */
+.toast-stack{
+  position:absolute;top:.9em;right:.9em;z-index:5;
+  width:20em;max-width:54%;
+  display:flex;flex-direction:column;gap:.5em;
+}
+.toast{
+  display:flex;gap:.6em;align-items:stretch;
+  background:var(--lc-void);
+  border-radius:1.1em .25em .25em 1.1em;
+  border-right:.26em solid var(--c2);
+  padding:.5em .7em .5em .3em;
+  overflow:hidden;
+}
+.toast .stub{flex:0 0 2.4em;border-radius:1.1em .2em .2em 1.1em;background:var(--c1)}
+.toast.n2 .stub{background:var(--c4)} .toast.n2{border-right-color:var(--c4)}
+.toast.n3 .stub{background:var(--c5)} .toast.n3{border-right-color:var(--c5)}
+.toast.n4 .stub{background:var(--c3)} .toast.n4{border-right-color:var(--c3)}
+.toast .tx{min-width:0;flex:1;padding-top:.05em}
+.toast .tx .k{font-family:var(--f-mono);font-size:.62em;letter-spacing:.17em;text-transform:uppercase;color:var(--c5)}
+.toast .tx .n{font-size:.95em;line-height:1.15;text-transform:uppercase;color:#fff;font-weight:600;margin-top:.1em}
+.toast .tx .d{font-size:.78em;line-height:1.3;opacity:.72;margin-top:.1em}
+.toast .cd{font-family:var(--f-mono);font-size:.58em;color:var(--c1);opacity:.7;align-self:flex-end}
+
+/* ══════════════════════ VIEW: SETTINGS (radio + switch rows) ══════════════════════ */
+.cfg{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;gap:.6em}
+.cfg-nav{flex:0 0 9.5em;display:flex;flex-direction:column;gap:var(--gap)}
+.cfg-nav .item{
+  background:var(--c1);color:#1a0d00;
+  padding:.28em .7em;font-size:.84em;text-transform:uppercase;font-weight:600;
+  border-radius:.2em .8em .8em .2em;line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cfg-nav .item.on{background:var(--c3)}
+.cfg-nav .item.n2{background:var(--c4);color:#1a0a1a}
+.cfg-nav .spacer{flex:1}
+.cfg-rows{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+.row{
+  display:flex;align-items:center;gap:.7em;min-width:0;
+  background:rgba(255,255,255,.05);border-radius:.15em .8em .8em .15em;
+  padding:.42em .8em;
+}
+.row .nm{flex:1;min-width:0;font-size:.9em;text-transform:uppercase;letter-spacing:.05em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row.sel{background:rgba(255,255,255,.12);box-shadow:inset .24em 0 0 var(--c3)}
+
+/* radio group — LCARS reads these as lozenge segments */
+.radio{display:flex;gap:var(--gap);flex:0 0 auto}
+.radio .opt{
+  background:rgba(255,255,255,.1);color:var(--fg);
+  padding:0 .85em;line-height:1.55em;font-size:.8em;
+  text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;
+}
+.radio .opt:first-child{border-top-left-radius:.78em;border-bottom-left-radius:.78em}
+.radio .opt:last-child{border-top-right-radius:.78em;border-bottom-right-radius:.78em}
+.radio .opt.on{background:var(--c3);color:#1a0d00;font-weight:700}
+
+/* single radio dot, as Steam's own settings list uses */
+.dot{flex:0 0 1em;height:1em;border-radius:50%;border:.17em solid var(--c1)}
+.dot.on{background:var(--c3);border-color:var(--c3);box-shadow:inset 0 0 0 .17em var(--lc-void)}
+
+/* switch */
+.sw{flex:0 0 2.6em;height:1.25em;border-radius:.63em;background:rgba(255,255,255,.14);position:relative}
+.sw > i{position:absolute;top:.17em;left:.17em;width:.9em;height:.9em;border-radius:50%;background:var(--c1)}
+.sw.on{background:var(--c3)}
+.sw.on > i{left:auto;right:.17em;background:#1a0d00}
+
+/* ══════════════════════ VIEW: DOWNLOADS ══════════════════════ */
+.dl-item{
+  display:flex;gap:.7em;align-items:center;min-width:0;
+  background:rgba(255,255,255,.05);border-radius:.15em .8em .8em .15em;
+  padding:.45em .8em;margin-bottom:var(--gap);
+}
+.dl-item .thumb{flex:0 0 3.6em;height:2.1em;border-radius:.12em .6em .6em .12em}
+.dl-item .tx{flex:1;min-width:0}
+.dl-item .tx .n{font-size:.9em;text-transform:uppercase;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.prog{height:.6em;border-radius:.3em;background:rgba(255,255,255,.12);overflow:hidden;position:relative;margin-top:.25em}
+.prog > i{position:absolute;top:0;left:0;bottom:0;background:var(--c2);border-radius:.3em}
+.dl-item .rt{flex:0 0 5.2em;text-align:right;font-family:var(--f-mono);font-size:.7em;color:var(--c3)}
+.dl-item.queued{opacity:.5}
+
+/* ══════════════════════ VIEW: STORE ══════════════════════ */
+.store-hero{
+  position:relative;height:40%;overflow:hidden;
+  border-top-right-radius:1.4em;margin-bottom:var(--gap);
+  display:flex;align-items:flex-end;padding:.9em 1.1em;
+}
+.store-hero .art{position:absolute;top:0;left:0;right:0;bottom:0}
+.store-hero .scrim{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(to top,rgba(0,0,0,.94),rgba(0,0,0,.15) 65%,rgba(0,0,0,0))}
+.store-hero .inner{position:relative;z-index:2;width:100%;display:flex;align-items:flex-end;gap:.8em;flex-wrap:wrap}
+.store-hero h2{margin:0;font-size:1.9em;line-height:.95;text-transform:uppercase;color:#fff;font-weight:700;flex:1;min-width:0}
+.price{
+  background:var(--c3);color:#1a0d00;border-radius:.9em;
+  padding:0 1.1em;line-height:1.8em;font-size:.95em;font-weight:700;letter-spacing:.09em;
+}
+.price .off{background:#1a0d00;color:var(--c3);border-radius:.3em;padding:0 .4em;margin-right:.5em;font-size:.85em}
+.store-row{display:flex;gap:.5em}
+.store-row .tile{flex:1;min-width:0;background:rgba(255,255,255,.05);border-radius:.15em .8em .8em .15em;overflow:hidden}
+.store-row .tile .art{height:3.4em}
+.store-row .tile .tx{padding:.35em .55em}
+.store-row .tile .n{font-size:.78em;text-transform:uppercase;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.store-row .tile .p{font-family:var(--f-mono);font-size:.68em;color:var(--c3);margin-top:.15em}
+
+/* ══════════════════════ VIEW: KEYBOARD ══════════════════════ */
+.kbd{
+  position:absolute;left:.55em;right:.55em;bottom:.55em;
+  background:var(--lc-void);
+  border-radius:1.2em 1.2em .3em .3em;
+  border-top:.26em solid var(--c2);
+  padding:.6em .7em;z-index:5;
+  display:flex;flex-direction:column;gap:.3em;
+}
+.kbd-field{
+  display:flex;align-items:center;gap:.6em;
+  background:rgba(255,255,255,.08);border-radius:.15em .8em .8em .15em;
+  padding:.3em .7em;margin-bottom:.25em;
+}
+.kbd-field .cap{flex:0 0 auto;font-family:var(--f-mono);font-size:.64em;letter-spacing:.16em;color:var(--c5);height:auto;border-radius:0}
+.kbd-field .txt{flex:1;min-width:0;font-size:.95em;color:#fff;overflow:hidden;white-space:nowrap}
+.kbd-field .txt b{display:inline-block;width:.1em;background:var(--c3);height:1em;vertical-align:-.15em}
+.kbd-row{display:flex;gap:.3em}
+.key{
+  flex:1;min-width:0;text-align:center;
+  background:rgba(255,255,255,.09);color:var(--fg);
+  border-radius:.14em .5em .5em .14em;
+  line-height:1.9em;font-size:.84em;text-transform:uppercase;
+}
+.key.wide{flex:2.4}
+.key.acc{background:var(--c1);color:#1a0d00;font-weight:600}
+.key.acc2{background:var(--c4);color:#1a0a1a;font-weight:600}
+
+/* ══════════════════════ notes under the stage ══════════════════════ */
+.notes{
+  margin-top:26px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(246px,1fr));gap:18px;
+}
+.note{border-left:3px solid var(--lc-mauve);padding:2px 0 2px 14px;min-width:0}
+.note h3{
+  margin:0 0 7px;font-size:14px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--lc-gold);font-weight:500;
+}
+.note p{margin:0 0 8px;font-size:13.5px;line-height:1.62;color:var(--pg-dim);font-family:var(--f-mono)}
+.note code{color:var(--lc-ice);font-size:12px}
+.note.q{border-left-color:var(--lc-orange)}
+.note.q h3{color:var(--lc-peach)}
+.note ol{margin:0;padding-left:17px;font-family:var(--f-mono);font-size:12.5px;line-height:1.75;color:var(--pg-dim)}
+.note ol li{margin-bottom:5px}
+.note ol li b{color:var(--pg-fg);font-weight:500}
+
+@media (max-width:620px){
+  .lib-grid{grid-template-columns:repeat(3,1fr)}
+  .lib-nav{flex:0 0 7em}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <h1>SLCARS</h1>
+    <p class="sub">LCARS theme prototype · Decky CSS&nbsp;Loader · tweak the look here before it becomes CSS that chases Steam's hashed class names</p>
+  </header>
+
+  <section class="console" aria-label="Prototype controls">
+    <div class="console-hd">Theme config <span class="code">LCARS 47-ALPHA-TANGO</span></div>
+    <div class="ctrls">
+      <div class="ctrl">
+        <label for="pal">Okudagram palette</label>
+        <select id="pal">
+          <option value="tng">TNG — peach / orange</option>
+          <option value="lcars24">LCARS 24 — gold / cream</option>
+          <option value="voyager">Voyager — muted earth</option>
+          <option value="ds9">DS9 — cool blue</option>
+          <option value="alert">Red alert</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="elbow">Elbow sweep <span class="val" id="elbowV">3.4em</span></label>
+        <input type="range" id="elbow" min="0" max="7" step="0.2" value="3.4">
+      </div>
+      <div class="ctrl">
+        <label for="rail">Rail width <span class="val" id="railV">7.2em</span></label>
+        <input type="range" id="rail" min="4" max="12" step="0.2" value="7.2">
+      </div>
+      <div class="ctrl">
+        <label for="gap">Plate gap <span class="val" id="gapV">0.34em</span></label>
+        <input type="range" id="gap" min="0.1" max="1" step="0.02" value="0.34">
+      </div>
+      <div class="ctrl">
+        <span class="lbl">Effects</span>
+        <div class="toggles">
+          <button class="tgl" id="tRail" aria-pressed="true">Frame rail</button>
+          <button class="tgl" id="tScan" aria-pressed="false">Scanlines</button>
+          <button class="tgl" id="tMotion" aria-pressed="true">Live bars</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="viewtabs" role="tablist" aria-label="Screen">
+    <button class="viewtab" role="tab" data-view="home" aria-selected="true">Home</button>
+    <button class="viewtab" role="tab" data-view="library" aria-selected="false">Library</button>
+    <button class="viewtab" role="tab" data-view="game" aria-selected="false">Game page</button>
+    <button class="viewtab" role="tab" data-view="quickaccess" aria-selected="false">Quick access</button>
+    <button class="viewtab" role="tab" data-view="mainmenu" aria-selected="false">Steam menu</button>
+    <button class="viewtab" role="tab" data-view="achievements" aria-selected="false">Achievements</button>
+    <button class="viewtab" role="tab" data-view="notifications" aria-selected="false">Notifications</button>
+    <button class="viewtab" role="tab" data-view="config" aria-selected="false">Settings</button>
+    <button class="viewtab" role="tab" data-view="downloads" aria-selected="false">Downloads</button>
+    <button class="viewtab" role="tab" data-view="store" aria-selected="false">Store</button>
+    <button class="viewtab" role="tab" data-view="keyboard" aria-selected="false">Keyboard</button>
+  </div>
+
+  <div class="stage-shell">
+    <div class="stage" id="stage">
+      <div class="screen" id="screen" data-palette="tng" data-rail="1" data-scan="0" data-motion="1">
+
+        <!-- persistent LCARS frame -->
+        <div class="lc-frame">
+          <div class="lc-elbow"></div>
+          <div class="lc-elbow-arm">
+            <div class="seg a"></div>
+            <div class="seg b lc-live"><i></i></div>
+            <div class="seg c lc-live d2"><i></i></div>
+            <div class="seg d" id="armLabel">Library · 2 of 214</div>
+          </div>
+
+          <nav class="lc-rail" aria-hidden="true">
+            <div class="lc-block n1" style="flex:0 0 5.4em"><span class="nm">Home</span><span class="cd">47-1701</span></div>
+            <div class="lc-block n2" style="flex:0 0 3.4em"><span class="nm">Library</span><span class="cd">2371-C</span></div>
+            <div class="lc-block n3" style="flex:0 0 2.6em"><span class="nm">Store</span><span class="cd">0845</span></div>
+            <div class="lc-block n4" style="flex:1 1 auto"><span class="nm">Media</span><span class="cd">4747-D</span></div>
+            <div class="lc-block n5" style="flex:0 0 3em"><span class="nm">Friends</span><span class="cd">1138</span></div>
+            <div class="lc-block n6" style="flex:0 0 2.2em"><span class="nm">Config</span><span class="cd">6251</span></div>
+            <div class="lc-block foot"><span class="cd">LCARS&nbsp;24</span></div>
+          </nav>
+
+          <div class="lc-well">
+
+            <!-- ───────── HOME ───────── -->
+            <section class="v on" data-v="home">
+              <div class="home-hero">
+                <div class="art" style="background:linear-gradient(145deg,#1b2a4a,#4a2f55 55%,#0d1424)"></div>
+                <div class="scrim"></div>
+                <div class="inner">
+                  <span class="lc-label">Resume play · last session 2.4 hrs</span>
+                  <h2>Outer Wilds</h2>
+                  <div class="meta">
+                    <span class="lc-pill">Resume</span>
+                    <span class="lc-num">PLAYED 41 HRS</span>
+                    <span class="lc-num">DECK VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="shelf-hd">
+                <h3 class="lc-hdr">Recent</h3>
+                <span class="rule"></span>
+                <span class="lc-num">STARDATE 79412.6</span>
+              </div>
+              <div class="shelf">
+                <div class="cap sel"><div class="art" style="background:linear-gradient(160deg,#5a3a1a,#8a5520)"></div><span class="nm">Hades II</span></div>
+                <div class="cap"><div class="art" style="background:linear-gradient(160deg,#17384a,#2a6a7a)"></div><span class="nm">Subnautica</span></div>
+                <div class="cap"><div class="art" style="background:linear-gradient(160deg,#3a1a2a,#7a2a4a)"></div><span class="nm">Hollow Knight</span></div>
+                <div class="cap"><div class="art" style="background:linear-gradient(160deg,#1a3a24,#3a6a34)"></div><span class="nm">Stardew Valley</span></div>
+                <div class="cap"><div class="art" style="background:linear-gradient(160deg,#2a2a4a,#4a3a7a)"></div><span class="nm">Disco Elysium</span></div>
+                <div class="cap"><div class="art" style="background:linear-gradient(160deg,#4a2a1a,#7a4a2a)"></div><span class="nm">Factorio</span></div>
+              </div>
+
+              <div class="lc-bar" style="margin-top:.6em">
+                <span style="flex:0 0 4em;background:var(--c4)" class="lc-capL"></span>
+                <span style="flex:1;background:var(--c1);opacity:.35"></span>
+                <span style="flex:0 0 7em;background:var(--c3)" class="lc-capR"></span>
+              </div>
+            </section>
+
+            <!-- ───────── LIBRARY ───────── -->
+            <section class="v" data-v="library">
+              <div class="lib">
+                <nav class="lib-nav">
+                  <div class="item on">All games</div>
+                  <div class="item">Installed</div>
+                  <div class="item">Recent</div>
+                  <div class="item q">Great on deck</div>
+                  <div class="item q">Collections</div>
+                  <div class="spacer"></div>
+                  <div class="item" style="background:var(--c5);color:#06102a">214 titles</div>
+                </nav>
+                <div class="lib-grid" id="libGrid"></div>
+              </div>
+            </section>
+
+            <!-- ───────── GAME PAGE ───────── -->
+            <section class="v" data-v="game">
+              <div class="gp">
+                <div class="gp-hero">
+                  <div class="art" style="background:linear-gradient(135deg,#0f2440,#3a1f4a 50%,#07101e)"></div>
+                  <div class="scrim"></div>
+                  <div class="inner">
+                    <span class="lc-label">Mobius Digital · 2019 · Deck verified</span>
+                    <h2>Outer Wilds</h2>
+                    <div class="gp-actions">
+                      <span class="btn-play">▶ Play</span>
+                      <span class="lc-pill" style="background:var(--c4);color:#1a0a1a">Cloud synced</span>
+                      <span class="lc-pill" style="background:var(--c5);color:#06102a">Proton 9.0</span>
+                      <span class="lc-num">41 HRS · LAST PLAYED 2 DAYS AGO</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="gp-body">
+                  <div class="gp-col">
+                    <div class="panel">
+                      <h3>Achievements · 19 of 28</h3>
+                      <div class="ach">
+                        <span class="got"></span><span class="got"></span><span class="got"></span>
+                        <span class="got"></span><span class="got"></span><span class="got"></span>
+                        <span class="got"></span><span class="got"></span><span></span>
+                        <span></span><span class="got"></span><span class="got"></span>
+                        <span class="got"></span><span></span>
+                      </div>
+                    </div>
+                    <div class="panel" style="flex:1">
+                      <h3>System</h3>
+                      <div class="kv"><span class="k">Install size</span><span class="v">3.1 GB</span></div>
+                      <div class="kv"><span class="k">Frame limit</span><span class="v">60 FPS</span></div>
+                      <div class="kv"><span class="k">TDP limit</span><span class="v">9 W</span></div>
+                      <div class="kv"><span class="k">Shader cache</span><span class="v">418 MB</span></div>
+                    </div>
+                  </div>
+                  <div class="gp-col side">
+                    <div class="panel" style="flex:1">
+                      <h3>Friends</h3>
+                      <div class="kv"><span class="k">Own it</span><span class="v">7</span></div>
+                      <div class="kv"><span class="k">Playing</span><span class="v">1</span></div>
+                    </div>
+                    <div class="lc-bar" style="margin:0">
+                      <span style="flex:1;background:var(--c3)" class="lc-capL lc-capR"></span>
+                    </div>
+                    <div class="panel">
+                      <h3>Access</h3>
+                      <div class="kv"><span class="k">Auth</span><span class="v">47-A-T</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ───────── QUICK ACCESS ───────── -->
+            <section class="v" data-v="quickaccess">
+              <div class="qam-bg" style="background:linear-gradient(135deg,#0f2440,#3a1f4a 50%,#07101e)"></div>
+              <div class="qam-dim"></div>
+              <aside class="qam">
+                <div class="qam-tabs">
+                  <span class="t"></span><span class="t"></span><span class="t on"></span>
+                  <span class="t"></span><span class="t"></span><span class="t"></span>
+                </div>
+
+                <div class="qam-sec">
+                  <div class="hd"><span class="t">Performance</span><span class="rule"></span><span class="lc-num">6251</span></div>
+                  <div class="stat-row">
+                    <div class="stat"><div class="n">58</div><div class="l">FPS</div></div>
+                    <div class="stat"><div class="n">47°</div><div class="l">APU</div></div>
+                    <div class="stat"><div class="n">9.2</div><div class="l">Watts</div></div>
+                  </div>
+                  <div class="slider"><span class="nm">Frame limit</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="pct">60</span></div>
+                  <div class="slider"><span class="nm">TDP limit</span><span class="track"><span class="fill" style="width:40%"></span></span><span class="pct">9W</span></div>
+                  <div class="slider"><span class="nm">GPU clock</span><span class="track"><span class="fill" style="width:72%"></span></span><span class="pct">1.1G</span></div>
+                </div>
+
+                <div class="qam-sec">
+                  <div class="hd"><span class="t">Display</span><span class="rule"></span><span class="lc-num">0845</span></div>
+                  <div class="slider"><span class="nm">Brightness</span><span class="track"><span class="fill" style="width:78%"></span></span><span class="pct">78</span></div>
+                  <div class="slider"><span class="nm">Volume</span><span class="track"><span class="fill" style="width:34%"></span></span><span class="pct">34</span></div>
+                </div>
+
+                <div class="qam-sec">
+                  <div class="hd"><span class="t">Decky</span><span class="rule"></span><span class="lc-num">1138</span></div>
+                  <div class="kv"><span class="k">CSS Loader</span><span class="v">SLCARS v1.0</span></div>
+                  <div class="kv"><span class="k">Power tools</span><span class="v">Active</span></div>
+                </div>
+
+                <div class="mm-spacer"></div>
+                <div class="lc-bar" style="margin:0">
+                  <span style="flex:0 0 3em;background:var(--c6)" class="lc-capL"></span>
+                  <span class="lc-live d3" style="flex:1;background:rgba(255,255,255,.1)"><i></i></span>
+                  <span style="flex:0 0 5em;background:var(--c2)" class="lc-capR"></span>
+                </div>
+              </aside>
+            </section>
+
+            <!-- ───────── MAIN MENU ───────── -->
+            <section class="v" data-v="mainmenu">
+              <div class="qam-bg" style="background:linear-gradient(160deg,#1b2a4a,#4a2f55 55%,#0d1424)"></div>
+              <div class="qam-dim"></div>
+              <aside class="mm">
+                <div class="mm-item on"><span class="ic"></span>Library</div>
+                <div class="mm-item"><span class="ic"></span>Store</div>
+                <div class="mm-item n2"><span class="ic"></span>Media</div>
+                <div class="mm-item n2"><span class="ic"></span>Friends &amp; chat</div>
+                <div class="mm-item n3"><span class="ic"></span>Downloads</div>
+                <div class="mm-item n3"><span class="ic"></span>Settings</div>
+                <div class="mm-spacer"></div>
+                <div class="mm-item n4"><span class="ic"></span>Power</div>
+                <div class="mm-foot">
+                  <div class="cell"><div class="l">Battery</div><div class="n">82%</div></div>
+                  <div class="cell" style="background:var(--c3)"><div class="l">Time</div><div class="n">21:47</div></div>
+                </div>
+              </aside>
+            </section>
+
+            <!-- ───────── ACHIEVEMENTS ───────── -->
+            <section class="v" data-v="achievements">
+              <div class="ach-top">
+                <h3 class="lc-hdr">Achievements</h3>
+                <span class="rule"></span>
+                <span class="lc-num">19 / 28 · 68%</span>
+              </div>
+              <div class="ach-meter"><i></i></div>
+              <div class="ach-grid" id="achGrid"></div>
+            </section>
+
+            <!-- ───────── NOTIFICATIONS ───────── -->
+            <section class="v" data-v="notifications">
+              <div class="qam-bg" style="background:linear-gradient(135deg,#0f2440,#3a1f4a 50%,#07101e)"></div>
+              <div class="toast-stack">
+                <div class="toast">
+                  <span class="stub"></span>
+                  <span class="tx">
+                    <span class="k">Achievement unlocked</span>
+                    <span class="n">The Nomai Know</span>
+                    <span class="d">Outer Wilds · 4.2% of players</span>
+                  </span>
+                  <span class="cd">47-A</span>
+                </div>
+                <div class="toast n2">
+                  <span class="stub"></span>
+                  <span class="tx">
+                    <span class="k">Friend online</span>
+                    <span class="n">Rylee</span>
+                    <span class="d">Playing Deep Rock Galactic</span>
+                  </span>
+                  <span class="cd">1138</span>
+                </div>
+                <div class="toast n3">
+                  <span class="stub"></span>
+                  <span class="tx">
+                    <span class="k">Download complete</span>
+                    <span class="n">Dredge</span>
+                    <span class="d">2.6 GB · ready to play</span>
+                  </span>
+                  <span class="cd">0845</span>
+                </div>
+                <div class="toast n4">
+                  <span class="stub"></span>
+                  <span class="tx">
+                    <span class="k">Screenshot saved</span>
+                    <span class="n">Outer Wilds</span>
+                    <span class="d">Uploaded to cloud</span>
+                  </span>
+                  <span class="cd">6251</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- ───────── SETTINGS: radio + switch rows ───────── -->
+            <section class="v" data-v="config">
+              <div class="cfg">
+                <nav class="cfg-nav">
+                  <div class="item">Home</div>
+                  <div class="item on">Display</div>
+                  <div class="item">Audio</div>
+                  <div class="item n2">Controller</div>
+                  <div class="item n2">Bluetooth</div>
+                  <div class="item n2">Storage</div>
+                  <div class="spacer"></div>
+                  <div class="item" style="background:var(--c5);color:#06102a">Decky</div>
+                </nav>
+                <div class="cfg-rows">
+                  <div class="row sel">
+                    <span class="nm">Refresh rate</span>
+                    <span class="radio">
+                      <span class="opt">40</span><span class="opt">50</span>
+                      <span class="opt on">60</span><span class="opt">90</span>
+                    </span>
+                  </div>
+                  <div class="row">
+                    <span class="nm">Colour profile</span>
+                    <span class="radio">
+                      <span class="opt on">Native</span><span class="opt">Boosted</span><span class="opt">Custom</span>
+                    </span>
+                  </div>
+                  <div class="row">
+                    <span class="nm">Scaling filter</span>
+                    <span class="radio">
+                      <span class="opt">Linear</span><span class="opt on">FSR</span><span class="opt">NIS</span>
+                    </span>
+                  </div>
+                  <div class="row"><span class="nm">Adaptive brightness</span><span class="sw on"><i></i></span></div>
+                  <div class="row"><span class="nm">Night mode</span><span class="sw"><i></i></span></div>
+                  <div class="row"><span class="nm">Developer mode</span><span class="sw on"><i></i></span></div>
+                  <div class="row"><span class="nm">Per-game profile</span><span class="dot on"></span></div>
+                  <div class="row"><span class="nm">Global profile</span><span class="dot"></span></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ───────── DOWNLOADS ───────── -->
+            <section class="v" data-v="downloads">
+              <div class="ach-top">
+                <h3 class="lc-hdr">Downloads</h3>
+                <span class="rule"></span>
+                <span class="lc-num">41.2 MB/S · 3 QUEUED</span>
+              </div>
+              <div class="dl-item">
+                <span class="thumb" style="background:linear-gradient(160deg,#102a3a,#1f5a6a)"></span>
+                <span class="tx">
+                  <span class="n">Dredge</span>
+                  <span class="prog"><i style="width:74%"></i></span>
+                </span>
+                <span class="rt">1.9 / 2.6 GB</span>
+              </div>
+              <div class="dl-item">
+                <span class="thumb" style="background:linear-gradient(160deg,#3a2a10,#8a6520)"></span>
+                <span class="tx">
+                  <span class="n">Deep Rock Galactic</span>
+                  <span class="prog"><i style="width:31%"></i></span>
+                </span>
+                <span class="rt">0.9 / 3.0 GB</span>
+              </div>
+              <div class="dl-item queued">
+                <span class="thumb" style="background:linear-gradient(160deg,#2a1020,#6a2040)"></span>
+                <span class="tx">
+                  <span class="n">Signalis</span>
+                  <span class="prog"><i style="width:0%"></i></span>
+                </span>
+                <span class="rt">Queued</span>
+              </div>
+              <div class="dl-item queued">
+                <span class="thumb" style="background:linear-gradient(160deg,#1a2a1a,#3a6a2a)"></span>
+                <span class="tx">
+                  <span class="n">Balatro</span>
+                  <span class="prog"><i style="width:0%"></i></span>
+                </span>
+                <span class="rt">Queued</span>
+              </div>
+              <div class="lc-bar" style="margin-top:.5em">
+                <span style="flex:0 0 3.5em;background:var(--c6)" class="lc-capL"></span>
+                <span class="lc-live" style="flex:1;background:rgba(255,255,255,.1)"><i></i></span>
+                <span style="flex:0 0 6em;background:var(--c2)" class="lc-capR"></span>
+              </div>
+            </section>
+
+            <!-- ───────── STORE ───────── -->
+            <section class="v" data-v="store">
+              <div class="store-hero">
+                <div class="art" style="background:linear-gradient(140deg,#102a3a,#1f5a6a 60%,#06151c)"></div>
+                <div class="scrim"></div>
+                <div class="inner">
+                  <h2>Dredge</h2>
+                  <span class="price"><span class="off">-35%</span>£16.24</span>
+                </div>
+              </div>
+              <div class="shelf-hd">
+                <h3 class="lc-hdr">Recommended</h3>
+                <span class="rule"></span>
+                <span class="lc-num">QUEUE 12</span>
+              </div>
+              <div class="store-row">
+                <div class="tile"><div class="art" style="background:linear-gradient(160deg,#2a1020,#6a2040)"></div><div class="tx"><div class="n">Signalis</div><div class="p">£15.99</div></div></div>
+                <div class="tile"><div class="art" style="background:linear-gradient(160deg,#3a2a0a,#8a6a1a)"></div><div class="tx"><div class="n">Cult of the Lamb</div><div class="p">£18.99</div></div></div>
+                <div class="tile"><div class="art" style="background:linear-gradient(160deg,#1a2a1a,#3a6a2a)"></div><div class="tx"><div class="n">Balatro</div><div class="p">£11.39</div></div></div>
+                <div class="tile"><div class="art" style="background:linear-gradient(160deg,#2a3a1a,#6a7a2a)"></div><div class="tx"><div class="n">Tunic</div><div class="p">£22.49</div></div></div>
+              </div>
+            </section>
+
+            <!-- ───────── ON-SCREEN KEYBOARD ───────── -->
+            <section class="v" data-v="keyboard">
+              <div class="qam-bg" style="background:linear-gradient(160deg,#1b2a4a,#4a2f55 55%,#0d1424)"></div>
+              <div class="qam-dim"></div>
+              <div class="kbd">
+                <div class="kbd-field">
+                  <span class="cap">SEARCH</span>
+                  <span class="txt">outer wil<b></b></span>
+                </div>
+                <div class="kbd-row">
+                  <span class="key">Q</span><span class="key">W</span><span class="key">E</span><span class="key">R</span><span class="key">T</span>
+                  <span class="key">Y</span><span class="key">U</span><span class="key">I</span><span class="key">O</span><span class="key">P</span>
+                </div>
+                <div class="kbd-row">
+                  <span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="key">F</span><span class="key">G</span>
+                  <span class="key">H</span><span class="key">J</span><span class="key">K</span><span class="key">L</span><span class="key acc">⌫</span>
+                </div>
+                <div class="kbd-row">
+                  <span class="key acc2">⇧</span><span class="key">Z</span><span class="key">X</span><span class="key">C</span><span class="key">V</span>
+                  <span class="key">B</span><span class="key">N</span><span class="key">M</span><span class="key">,</span><span class="key acc">⏎</span>
+                </div>
+                <div class="kbd-row">
+                  <span class="key acc2">123</span><span class="key">@</span><span class="key wide">Space</span>
+                  <span class="key">.</span><span class="key acc2">EN</span>
+                </div>
+              </div>
+            </section>
+
+          </div><!-- /lc-well -->
+        </div><!-- /lc-frame -->
+
+        <div class="lc-scan"></div>
+      </div><!-- /screen -->
+    </div><!-- /stage -->
+  </div>
+
+  <div class="notes">
+    <div class="note q">
+      <h3>What to tweak</h3>
+      <p>Every surface here runs off six palette slots (<code>--c1</code>…<code>--c6</code>) and four geometry knobs (<code>--elbow</code>, <code>--elbow-in</code>, <code>--rail</code>, <code>--gap</code>). Pick a palette, a rail width and a sweep radius and the whole theme follows — including the eleven screens in the tab strip.</p>
+    </div>
+    <div class="note">
+      <h3>Patches it ships with</h3>
+      <p>Each of these becomes a CSS&nbsp;Loader <code>patches</code> entry, so you change it from the Quick Access panel with no file edits:</p>
+      <p><b>Palette</b> dropdown (5) · <b>Rail side</b> left/right · <b>Rail</b> on/off · <b>Scanlines</b> on/off · <b>Live bars</b> on/off · <b>Elbow sweep</b> slider · <b>Capsule corners</b> dropdown · <b>Accent</b> colour-picker · <b>Background</b> image-picker</p>
+    </div>
+    <div class="note">
+      <h3>Surfaces covered</h3>
+      <p>Home · library grid · game page · Quick Access (all tabs) · Steam menu · achievements · notification toasts · settings rows with radio groups and switches · downloads · store · on-screen keyboard. Injected into the <code>bigpicture</code>, <code>QuickAccess</code>, <code>MainMenu</code> and <code>notificationtoasts.*</code> CEF tabs.</p>
+    </div>
+    <div class="note">
+      <h3>The hard part</h3>
+      <p>Steam's classes carry a build hash — <code>gamepadtabbedpage_Tab_3eEbS</code>. The theme matches on the stable prefix (<code>[class*="gamepadtabbedpage_Tab_"]</code>) so a Steam update doesn't wipe it out. The CSS here already sticks to the Chromium&nbsp;85 subset Steam's client can parse.</p>
+    </div>
+    <div class="note">
+      <h3>Then</h3>
+      <ol>
+        <li><b>You pick</b> palette + geometry here</li>
+        <li><b>I build</b> <code>~/homebrew/themes/SLCARS</code> with patches and Antonio bundled</li>
+        <li><b>You drop it in</b> and hit Refresh</li>
+        <li><b>We chase</b> the real selectors in the CEF debugger, surface by surface</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var screenEl = document.getElementById('screen');
+  var stage    = document.getElementById('stage');
+
+  /* ── 1em of the mock = 1/80th of the stage width, so the whole screen
+        scales like a real 1280x800 panel at any pane size ── */
+  function fit(){
+    var w = stage.clientWidth;
+    if (w) screenEl.style.fontSize = (w / 80) + 'px';
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* ── fake library grid ── */
+  var TITLES = [
+    ['Hades II','#5a3a1a','#8a5520'], ['Subnautica','#17384a','#2a6a7a'],
+    ['Hollow Knight','#3a1a2a','#7a2a4a'], ['Stardew Valley','#1a3a24','#3a6a34'],
+    ['Disco Elysium','#2a2a4a','#4a3a7a'], ['Factorio','#4a2a1a','#7a4a2a'],
+    ['Outer Wilds','#1b2a4a','#4a2f55'], ['Celeste','#2a3a5a','#5a7aaa'],
+    ['Dave the Diver','#143a4a','#2a7a8a'], ['Vampire Survivors','#3a1a1a','#7a2a2a'],
+    ['Slay the Spire','#2a1a3a','#5a2a6a'], ['Balatro','#1a2a1a','#3a6a2a'],
+    ['Return of the Obra Dinn','#2a2a2a','#5a5a5a'], ['Tunic','#2a3a1a','#6a7a2a'],
+    ['Pizza Tower','#4a3a1a','#9a7a2a'], ['Dredge','#102a3a','#1f5a6a'],
+    ['Signalis','#2a1020','#6a2040'], ['Cult of the Lamb','#3a2a0a','#8a6a1a'],
+    ['Deep Rock Galactic','#3a2a10','#8a6520'], ['Rimworld','#2a2010','#6a5a20']
+  ];
+  var grid = document.getElementById('libGrid');
+  if (grid){
+    var html = '';
+    for (var i = 0; i < TITLES.length; i++){
+      var t = TITLES[i];
+      html += '<div class="vcap' + (i === 1 ? ' sel' : '') + '">' +
+                '<div class="art" style="background:linear-gradient(160deg,' + t[1] + ',' + t[2] + ')"></div>' +
+                '<span class="nm">' + t[0] + '</span>' +
+              '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  /* ── view routing (plain #name hash, shareable) ── */
+  /* ── achievements grid ── */
+  var ACHS = [
+    ['The Nomai Know','4.2%','rare'], ['Hotshot','38%',''], ['Terrible Fate','61%',''],
+    ['Gone In 60 Seconds','22%',''], ['Sleeping At The Giant','17%',''], ['Hard Mode','9.1%','rare'],
+    ['Pitch Black','44%',''], ['Secret History','55%',''], ['Archaeologist','72%',''],
+    ['Quantum Leap','12%','rare'], ['Deep Impact','31%',''], ['Eye Of The Universe','8.4%','rare'],
+    ['Signal Lost','—','locked'], ['Harmonic','—','locked'], ['Timber Hearth','—','locked'],
+    ['Ash Twin','—','locked']
+  ];
+  var achGrid = document.getElementById('achGrid');
+  if (achGrid){
+    var ah = '';
+    for (var a = 0; a < ACHS.length; a++){
+      var x = ACHS[a];
+      ah += '<div class="ach-card ' + x[2] + '">' +
+              '<span class="badge"></span>' +
+              '<span class="tx"><span class="n">' + x[0] + '</span>' +
+              '<span class="p">' + (x[2] === 'locked' ? 'Locked' : x[1] + ' of players') + '</span></span>' +
+            '</div>';
+    }
+    achGrid.innerHTML = ah;
+  }
+
+  /* ── view routing ── */
+  var VIEWS = ['home','library','game','quickaccess','mainmenu',
+               'achievements','notifications','config','downloads','store','keyboard'];
+  var ARM = {
+    home:'Home · stardate 79412',
+    library:'Library · 2 of 214',
+    game:'Outer Wilds · 41 hrs',
+    quickaccess:'Quick access · 6251',
+    mainmenu:'Main menu · 47-A-T',
+    achievements:'Achievements · 19 of 28',
+    notifications:'Comms · 4 unread',
+    config:'Settings · display',
+    downloads:'Downloads · 41 MB/s',
+    store:'Store · queue 12',
+    keyboard:'Input · EN-GB'
+  };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewtab'));
+  var armLabel = document.getElementById('armLabel');
+
+  function show(name){
+    if (VIEWS.indexOf(name) < 0) name = 'home';
+    Array.prototype.forEach.call(document.querySelectorAll('.v'), function(v){
+      v.classList.toggle('on', v.getAttribute('data-v') === name);
+    });
+    tabs.forEach(function(b){
+      b.setAttribute('aria-selected', String(b.getAttribute('data-view') === name));
+    });
+    if (armLabel) armLabel.textContent = ARM[name] || '';
+  }
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = b.getAttribute('data-view');
+      show(n);
+      try { history.replaceState(null, '', '#' + n); } catch(e){ location.hash = n; }
+    });
+  });
+  window.addEventListener('hashchange', function(){
+    show((location.hash || '').replace(/^#/, ''));
+  });
+
+  /* ── controls ── */
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem('slcars.' + k); return v === null ? d : v; } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem('slcars.' + k, v); } catch(e){} }
+  };
+
+  var pal = document.getElementById('pal');
+  pal.value = store.get('pal', 'tng');
+  screenEl.setAttribute('data-palette', pal.value);
+  pal.addEventListener('change', function(){
+    screenEl.setAttribute('data-palette', pal.value);
+    store.set('pal', pal.value);
+  });
+
+  function knob(id, cssVar, unit, dp){
+    var input = document.getElementById(id);
+    var out   = document.getElementById(id + 'V');
+    var saved = store.get(id, null);
+    if (saved !== null) input.value = saved;
+    function apply(){
+      var v = parseFloat(input.value).toFixed(dp);
+      screenEl.style.setProperty(cssVar, v + unit);
+      out.textContent = v + unit;
+      store.set(id, input.value);
+    }
+    input.addEventListener('input', apply);
+    apply();
+  }
+  knob('elbow', '--elbow', 'em', 1);
+  knob('rail',  '--rail',  'em', 1);
+  knob('gap',   '--gap',   'em', 2);
+
+  function toggle(id, attr, dflt){
+    var btn = document.getElementById(id);
+    var on  = store.get(id, dflt) === '1';
+    function apply(){
+      btn.setAttribute('aria-pressed', String(on));
+      screenEl.setAttribute(attr, on ? '1' : '0');
+      store.set(id, on ? '1' : '0');
+    }
+    btn.addEventListener('click', function(){ on = !on; apply(); });
+    apply();
+  }
+  toggle('tRail',   'data-rail',   '1');
+  toggle('tScan',   'data-scan',   '0');
+  toggle('tMotion', 'data-motion', '1');
+
+  show((location.hash || '').replace(/^#/, ''));
+})();
+</script>

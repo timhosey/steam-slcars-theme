@@ -1,0 +1,16 @@
+/* Custom Background: Yes
+   --slcars-bg-image is injected by the image-picker as url(...). Painted
+   on the root, behind the content split, so it shows through the void. */
+.gamepadui_BasicUiRoot {
+  background-image: var(--slcars-bg-image) !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+.gamepadui_OpaqueBackground {
+  background-color: rgba(0, 0, 0, 0.55) !important;
+}
+/* keep the plates legible over photography */
+.gamepadui_BasicUiRoot::before,
+.gamepadui_BasicUiRoot::after {
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.85);
+}

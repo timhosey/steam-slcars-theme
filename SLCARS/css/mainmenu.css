@@ -1,0 +1,189 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — the Steam (main) menu
+   Tabs: menu (MainMenu)
+
+   ⚠ THE MAPPING IS WRONG FOR THIS MODULE.
+   `.mainmenu_Menu` and `.mainmenu_Container` translate correctly, but
+   mainmenu_Item / ItemOuter / ItemIcon / ItemLabel / Active / ActiveDot
+   translate to hashes that don't exist in the live client (the live
+   hashes appear only as OLD aliases in the table). The tvOS Deck theme
+   documents the same fault. So items are reached structurally:
+
+     .mainmenu_Menu
+      └ div                       (ItemOuter)
+         └ div.Panel.Focusable    (Item)
+            ├ div                 (ActiveDot — ONLY on the active item)
+            ├ div                 (ItemIcon)
+            └ div                 (ItemLabel)
+
+   ── THE LCARS TREATMENT ─────────────────────────────────────────────
+   A framed button panel: a header elbow above, a footer elbow below,
+   and between them a stack of plates with right-aligned labels and a
+   stencilled code on each — the way every Okudagram menu is laid out.
+
+     ╭────────────────── STEAM 01-0047 ─╮
+     │▣                   01-1701 HOME  )
+     │▣                 02-4719 LIBRARY )
+     │                       …          )
+     ╰────────────────────── LCARS 24 ──╯
+
+   The menu window is narrow (~241px) and fixed; everything is
+   border-box with room on the right so plate ends are never clipped.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.mainmenu_Container {
+  background: transparent !important;
+}
+
+/* The bracket: header elbow (::before) and footer elbow (::after) are
+   joined by a spine down the left, painted as background layers on the
+   menu itself so it costs no extra elements. The two radial layers are
+   the concave inner fillets where spine meets header and footer.
+     header  spans 18px … 72px from the top
+     footer  spans 50px … 18px from the bottom
+     spine   44px … 44px, tucked under both so the joins are seamless   */
+.mainmenu_Menu {
+  position: relative;
+  box-sizing: border-box !important;
+  max-width: 100%;
+  border: none !important;
+  padding-left: 22px !important;
+  padding-right: 10px !important;
+  overflow: hidden;
+  counter-reset: slc-menu;
+  background:
+    radial-gradient(circle at 100% 100%, transparent 11.5px, var(--c2) 12px)
+      16px 72px / 12px 12px no-repeat,
+    radial-gradient(circle at 100% 0%, transparent 11.5px, var(--c2) 12px)
+      16px calc(100% - 50px) / 12px 12px no-repeat,
+    linear-gradient(var(--c2), var(--c2))
+      0 44px / 16px calc(100% - 88px) no-repeat,
+    var(--slc-void) !important;
+}
+
+/* ── header elbow ────────────────────────────────────────────────────
+   Sits in the empty band Steam leaves above the first item.          */
+.mainmenu_Menu::before {
+  content: "STEAM 01-0047";
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 10px;
+  height: 54px;
+  box-sizing: border-box;
+  padding: 30px 18px 0 0;
+  background: var(--c2);
+  /* outer sweep top-left; bottom-left stays square to fuse with spine */
+  border-radius: 46px 27px 0 0 / 38px 27px 0 0;
+  font: 600 12px/1 var(--slc-font);
+  letter-spacing: 0.18em;
+  text-align: right;
+  color: var(--slc-ink);
+  pointer-events: none;
+}
+
+/* ── footer elbow ────────────────────────────────────────────────── */
+.mainmenu_Menu::after {
+  content: "LCARS 24";
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  right: 10px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 10px 18px 0 0;
+  background: var(--c2);
+  border-radius: 0 0 16px 46px / 0 0 16px 30px;
+  font: 600 12px/1 var(--slc-font);
+  letter-spacing: 0.18em;
+  text-align: right;
+  color: var(--slc-ink);
+  pointer-events: none;
+}
+
+/* ── plates ──────────────────────────────────────────────────────── */
+.mainmenu_Menu > div {
+  counter-increment: slc-menu;
+}
+
+.mainmenu_Menu > div > .Panel.Focusable {
+  display: flex !important;
+  align-items: center;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 46px;
+  margin-bottom: var(--slc-gap);
+  padding: 0 18px 0 14px !important;
+  background: var(--c1);
+  color: var(--slc-ink) !important;
+  border-radius: 2px 24px 24px 2px;
+  box-shadow: none !important;
+  transition: background 0.1s linear;
+}
+
+/* never two plates the same colour running */
+.mainmenu_Menu > div:nth-child(4n+2) > .Panel.Focusable { background: var(--c4); }
+.mainmenu_Menu > div:nth-child(4n+3) > .Panel.Focusable { background: var(--c5); }
+.mainmenu_Menu > div:nth-child(4n+4) > .Panel.Focusable { background: var(--c1); }
+
+/* icon: small, in ink, pinned left */
+.mainmenu_Menu > div > .Panel.Focusable svg {
+  color: var(--slc-ink) !important;
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+/* label: right-aligned, with its code stencilled in front */
+.mainmenu_Menu > div > .Panel.Focusable > div:last-child {
+  display: flex !important;
+  align-items: baseline;
+  justify-content: flex-end;
+  margin-left: auto !important;
+  min-width: 0;
+  color: var(--slc-ink) !important;
+  font-size: 1.12em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mainmenu_Menu > div > .Panel.Focusable > div:last-child::before {
+  content: counter(slc-menu, decimal-leading-zero) "-" var(--slc-code, "0000");
+  margin-right: 0.7em;
+  font-size: 0.58em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+/* per-row codes; anything Steam adds later still gets NN-0000 */
+.mainmenu_Menu > div:nth-child(1) { --slc-code: "1701"; }
+.mainmenu_Menu > div:nth-child(2) { --slc-code: "4719"; }
+.mainmenu_Menu > div:nth-child(3) { --slc-code: "2371"; }
+.mainmenu_Menu > div:nth-child(4) { --slc-code: "0845"; }
+.mainmenu_Menu > div:nth-child(5) { --slc-code: "6251"; }
+.mainmenu_Menu > div:nth-child(6) { --slc-code: "1138"; }
+.mainmenu_Menu > div:nth-child(7) { --slc-code: "3077"; }
+.mainmenu_Menu > div:nth-child(8) { --slc-code: "9001"; }
+.mainmenu_Menu > div:nth-child(9) { --slc-code: "7470"; }
+
+/* active page: the only item with a third child (the dot) */
+.mainmenu_Menu > div > .Panel.Focusable:has(> div:nth-child(3)) {
+  background: var(--c2) !important;
+}
+.mainmenu_Menu > div > .Panel.Focusable:has(> div:nth-child(3)) > div:first-child {
+  display: none !important;
+}
+
+/* focus wins over everything */
+.mainmenu_Menu > div > .Panel.Focusable.gpfocus {
+  background: var(--c3) !important;
+}
+
+/* power: the last row, read as the one destructive action */
+.mainmenu_Menu > div:last-child > .Panel.Focusable {
+  background: var(--c6);
+}
+.mainmenu_Menu > div:last-child > .Panel.Focusable.gpfocus {
+  background: var(--c3) !important;
+}

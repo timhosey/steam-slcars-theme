@@ -1,0 +1,21 @@
+/* Frame Rail: No — drop the drawn frame (rail, arm and fillet) and give
+   the content the full screen back. */
+.gamepadui_BasicUiRoot::before,
+.gamepadui_BasicUiRoot::after,
+.gamepadui_SteamUIPopupWindow::before {
+  display: none !important;
+}
+.gamepadui_MainNavMenuMainSplit {
+  inset: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* no arm to hold the avatar: put it back in the header */
+:is(.header_HeaderItem:has(.header_CurrentUserAvatar),
+    .header_CurrentUserAvatar:not(.header_HeaderItem *)) {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  box-shadow: none !important;
+}

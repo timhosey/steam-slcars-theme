@@ -1,0 +1,60 @@
+/* Rail Side: Right — mirror the elbow.
+   Mirrored by reversing gradient direction and swapping sides, NOT with
+   transform: scaleX(-1) — that would mirror the arm's text label too. */
+
+/* rail */
+.gamepadui_BasicUiRoot::after {
+  left: auto !important;
+  right: var(--slc-gap);
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-top-right-radius:    var(--slc-elbow) calc(var(--slc-elbow) * 0.78) !important;
+  border-bottom-right-radius: var(--slc-elbow) calc(var(--slc-elbow) * 0.78) !important;
+}
+
+/* arm: runs from the left edge into the rail's sweep on the right */
+.gamepadui_BasicUiRoot::before {
+  left: var(--slc-gap) !important;
+  right: calc(var(--slc-gap) + var(--slc-elbow)) !important;
+  border-radius: var(--slc-cap) 0 0 var(--slc-cap) !important;
+  padding-right: 0 !important;
+  padding-left: calc(var(--slc-arm-avatar-right) + var(--slc-bar) + 18px) !important;
+  text-align: left !important;
+  background: linear-gradient(
+    to left,
+    var(--c2)       0                           var(--arm-join),
+    var(--slc-void) var(--arm-join)             calc(var(--arm-join) + 5px),
+    var(--c1)       calc(var(--arm-join) + 5px) 60%,
+    var(--slc-void) 60%                         calc(60% + 5px),
+    var(--c3)       calc(60% + 5px)             72%,
+    var(--slc-void) 72%                         calc(72% + 5px),
+    var(--c4)       calc(72% + 5px)             100%
+  ) !important;
+}
+
+/* fillet: inner corner on the right */
+.gamepadui_SteamUIPopupWindow::before {
+  left: auto !important;
+  right: calc(var(--slc-gap) + var(--slc-rail));
+  background: radial-gradient(
+    circle at 0% 100%,
+    transparent calc(var(--slc-elbow-in) - 0.5px),
+    var(--c2)   var(--slc-elbow-in)
+  ) !important;
+}
+
+/* well */
+.gamepadui_MainNavMenuMainSplit {
+  inset: calc(var(--slc-bar) + var(--slc-gap) * 2)
+         calc(var(--slc-rail) + var(--slc-gap) * 2)
+         0 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: max(0px, calc(var(--slc-elbow-in) - var(--slc-gap))) !important;
+}
+
+/* avatar plate moves to the arm's free (left) end */
+:is(.header_HeaderItem:has(.header_CurrentUserAvatar),
+    .header_CurrentUserAvatar:not(.header_HeaderItem *)) {
+  right: auto !important;
+  left: calc(var(--slc-gap) + var(--slc-arm-avatar-right)) !important;
+}

@@ -1,0 +1,5 @@
+/* Custom Accent: Yes
+   --slcars-accent is injected by the colour-picker component. It takes
+   over the gold selection slot, which is what the eye reads as "the
+   theme colour". */
+:root { --c3: var(--slcars-accent); }

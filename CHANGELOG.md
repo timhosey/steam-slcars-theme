@@ -1,0 +1,105 @@
+# Changelog
+
+The version lives in `SLCARS/theme.json` and is bumped with every change
+that ships, so CSS Loader's theme list shows which build is installed.
+Patch = fixes and tweaks, minor = new surfaces or options, major =
+breaking changes to patches/options.
+
+## v1.2.2 — 2026-11-30
+
+**Fixed**
+- **Hero Art: Viewscreen rebuilt on Steam's real structure.** A live
+  probe (`tools/probe-hero.js`) showed the nesting is
+  `Container > Images > Background > img`, with a fresh Background
+  mounted on every focus change — the reverse of what v1.2.0 assumed.
+  Styling the short-lived Background as the strip is why it appeared
+  late, showed black and vanished. The strip is now the always-mounted
+  Container; Images is the scanning layer; each Background fills it,
+  with Steam's 1.08→1.1 zoom drift switched off. Caps and sweep moved to
+  the Container's pseudo-elements. Hero Art: Off and the motion switch
+  follow.
+- `tools/preview.py` now builds the backdrop with the probed nesting
+  (and a header avatar), so the preview tests what Steam renders.
+
+Hero Art still **defaults to Stock** until the Viewscreen is confirmed
+on the device.
+
+## v1.2.1 — 2026-11-29
+
+**Fixed**
+- **Avatar collided with the RB glyph** on game detail pages (both
+  wanted the header's far-right slot). The current-user avatar now sits
+  as a square plate in the right end of the top arm, cut off by void
+  gaps, on every screen. Its header item moves with it, so gamepad
+  focus still reaches it. Points Shop avatar frames are hidden there.
+  Rail Side: Right puts it at the arm's left end; Frame Rail: No returns
+  it to the header.
+- **Notification toasts** ran off the right edge with an orange sliver
+  poking out above and below. The colour marker was an absolutely
+  positioned `::before` on a box that isn't positioned, so it sized to
+  a taller ancestor. It's now the toast's left border, the box is
+  `border-box`, and the toast sits inset from the screen edge.
+
+**Changed**
+- **Hero Art defaults to Stock** again. On the device the Viewscreen
+  strip mostly didn't appear, and when it did it was black and vanished
+  after a few seconds — Steam mounts, fades and swaps that element in
+  ways the CSS didn't account for. It stays in the dropdown, marked
+  experimental, until it's rebuilt from a live probe.
+
+**Added**
+- `tools/probe-hero.js` and `cef-dump.py --script`: samples the home
+  backdrop's subtree, sizes, opacity and transforms over 12 seconds.
+
+## v1.2.0 — 2026-11-29
+
+- Viewscreen comes alive:
+  - **Scan**: the strip pans slowly down through the whole key art and
+    back (28s cycle, holding at each end), so the full image is seen
+    over time rather than one fixed crop.
+  - **Sweep**: a thin gold scan line crosses the screen every 6s.
+  - Both animate transform/opacity only (GPU-composited, no per-frame
+    repaint). Verified in the preview: scan travels exactly the art's
+    full height and back.
+- "Live Activity Bars: No" and the system reduce-motion setting now
+  pause the viewscreen on a still crop ~40% down the art and drop the
+  sweep. Pausing (not a forced transform) keeps this safe in every Hero
+  Art mode.
+- Both end caps now come from one pseudo-element, freeing the other for
+  the sweep line. Caps widened to 42px so the rounded end never eats
+  into the glass.
+
+## v1.1.0 — 2026-11-29
+
+- New **Hero Art** option (Quick Access → CSS Loader → SLCARS):
+  - **Viewscreen** (default): the focused game's key art moves out from
+    behind the carousel into a letterboxed LCARS viewscreen in the
+    header band, with mauve end caps. The carousel sits on void. Still
+    Steam's own backdrop element, so it crossfades as focus moves; its
+    pan/zoom drift is held still inside the strip.
+  - **Off**: no backdrop; the focused capsule carries the art.
+  - **Stock**: the dimmed full-bleed backdrop from v1.0.x.
+- Strip geometry measured from a 1348×758 screenshot, not yet a home
+  screen dump; tunable via four variables at the top of
+  `options/hero-viewscreen.css`.
+
+## v1.0.1 — 2026-11-29
+
+- Library and home tab pills: count badges ("ALL GAMES 1932") are now a
+  dark inset plate with bold, fixed-width digits and real padding. They
+  were too thin to read in condensed Antonio at Steam's default size.
+
+## v1.0.0 — 2026-11-29
+
+First build to render correctly on Bazzite Big Picture.
+
+- Every selector rewritten on CSS Loader's readable-name translation,
+  checked against the live DeckThemes mapping (205 live, 0 dead).
+- Frame: rail, elbow, fillet and arm. Fixed an invalid gradient syntax
+  that had silently stopped the frame drawing at all.
+- Steam's design-system variables re-pointed at the palette.
+- Steam menu rebuilt as an LCARS bracket with stencilled codes, reached
+  structurally because the mapping is wrong for that module.
+- Antonio enforced on every element; QAM edge clipping fixed; Points
+  Shop keyboard skins overridden; search bar themed.
+- Uppercase Everything now really does uppercase everything.

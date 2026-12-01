@@ -1,0 +1,14 @@
+/* Live Activity Bars: No — everything that moves on its own stops. */
+.slc-live > i { animation: none !important; width: 62% !important; }
+
+/* viewscreen: PAUSE the scan rather than overriding its transform —
+   pausing is harmless whichever Hero Art mode is active, where a forced
+   transform would shove the Stock full-screen backdrop around. The scan
+   starts a quarter-cycle in, so the paused frame is a crop ~40% down
+   the art. The sweep line is dropped. */
+.gamepadhomerecentgames_RecentGamesBackgroundImages {
+  animation-play-state: paused !important;
+}
+.gamepadhomerecentgames_RecentGamesBackgroundContainer::after {
+  display: none !important;
+}

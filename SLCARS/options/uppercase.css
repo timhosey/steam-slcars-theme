@@ -1,0 +1,7 @@
+/* Uppercase Everything: Yes
+   LCARS sets every label in capitals. Text fields are left alone so
+   what you type shows as you typed it. Headings are uppercase
+   regardless of this option (shared.css). */
+body *:not(input):not(textarea):not([contenteditable="true"]) {
+  text-transform: uppercase;
+}

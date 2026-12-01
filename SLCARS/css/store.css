@@ -1,0 +1,32 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — store
+   Tabs: main
+
+   Scope, honestly: the full Steam Store in Big Picture is a web page
+   (store.steampowered.com) in its own tab, with its own markup that the
+   translation table doesn't cover. What the main UI shows is the store
+   carousel on the home screen — homestorecarousel — and that's what
+   this styles. The storefront itself stays stock; Steam's design-system
+   variables in shared.css still recolour what they can reach there.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.homestorecarousel_StoreCarouselCtn {
+  background: transparent;
+}
+.homestorecarousel_Header {
+  color: var(--c3);
+  font-weight: 600;
+}
+.homestorecarousel_SubHeader {
+  font-family: var(--slc-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c5);
+}
+.homestorecarousel_ItemsCarousel .Panel.Focusable {
+  border-radius: 3px 16px 16px 3px;
+  overflow: hidden;
+}
+.homestorecarousel_ItemsCarousel .Panel.Focusable.gpfocus {
+  box-shadow: 0 0 0 4px var(--c3) !important;
+}

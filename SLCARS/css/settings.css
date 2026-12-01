@@ -1,0 +1,157 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — settings: paged dialog, radios, toggles, dropdowns, menus
+   Tabs: ui
+
+   Rows are gamepaddialog_Field — the same component the QAM uses, so
+   qam.css styles their base. This file adds the page shell and the
+   controls themselves.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── page shell ──────────────────────────────────────────────────── */
+.gamepadpagedsettings_PagedSettingsDialog,
+.gamepadpage_GamepadPage {
+  background: var(--slc-void) !important;
+}
+
+/* left-hand page list: lozenge plates
+   (pagedsettings_Active marks the current page) */
+.gamepadpagedsettings_PagedSettingsDialog .Panel.Focusable.gpfocus,
+.pagedsettings_Active {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+  border-radius: 3px var(--slc-cap) var(--slc-cap) 3px;
+}
+.gamepadpagedsettings_Separator,
+.pagedsettings_PageListSeparator {
+  background: var(--c4) !important;
+  height: 3px;
+  opacity: 0.5;
+}
+
+/* ══ RADIO GROUPS ═══════════════════════════════════════════════════
+   One lozenge split into segments: square inner edges, round outer
+   ends, selected segment filled gold.                              */
+.radio_Group {
+  gap: 2px;
+}
+.radio_Button {
+  background: var(--slc-panel-2) !important;
+  color: var(--slc-fg) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.07em;
+  font-weight: 600;
+}
+.radio_Button:first-child {
+  border-top-left-radius: var(--slc-cap) !important;
+  border-bottom-left-radius: var(--slc-cap) !important;
+}
+.radio_Button:last-child {
+  border-top-right-radius: var(--slc-cap) !important;
+  border-bottom-right-radius: var(--slc-cap) !important;
+}
+.radio_Button.radio_Active {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+}
+.radio_Button.gpfocus {
+  box-shadow: inset 0 0 0 3px var(--c1) !important;
+}
+
+/* ══ TOGGLES ════════════════════════════════════════════════════════ */
+.gamepaddialog_ToggleRail {
+  background: var(--slc-track) !important;
+  border: none !important;
+}
+.gamepaddialog_Toggle.gamepaddialog_On .gamepaddialog_ToggleRail {
+  background: var(--c3) !important;
+}
+.gamepaddialog_ToggleSwitch {
+  background: var(--c1) !important;
+  border: none !important;
+}
+.gamepaddialog_Toggle.gamepaddialog_On .gamepaddialog_ToggleSwitch {
+  background: var(--slc-ink) !important;
+}
+
+/* ══ DROPDOWNS ══════════════════════════════════════════════════════ */
+.gamepaddropdown_DropDownControlButton {
+  background: var(--c4) !important;
+  color: var(--slc-ink) !important;
+  border: none !important;
+  border-radius: var(--slc-cap) !important;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.gamepaddropdown_DropDownControlButton.gpfocus {
+  background: var(--c3) !important;
+}
+
+/* ══ BUTTONS ════════════════════════════════════════════════════════ */
+.gamepaddialog_Button {
+  background: var(--c1) !important;
+  color: var(--slc-ink) !important;
+  border: none !important;
+  border-radius: var(--slc-cap) !important;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.09em;
+  font-weight: 600;
+}
+.gamepaddialog_Button.gpfocus {
+  background: var(--c3) !important;
+}
+
+/* ══ CONTEXT MENUS (the ⋯ / options popups) ═════════════════════════ */
+.gamepadcontextmenu_BasicContextMenuContainer,
+.gamepadcontextmenu_contextMenu {
+  background: var(--slc-void) !important;
+  border: none !important;
+  border-left: 5px solid var(--c2);
+  border-radius: 20px 4px 4px 20px;
+  overflow: hidden;
+}
+.gamepadcontextmenu_BasicContextMenuHeader,
+.gamepadcontextmenu_MenuSectionHeader {
+  font-family: var(--slc-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c5);
+}
+.gamepadcontextmenu_contextMenuItem {
+  background: var(--slc-panel);
+  color: var(--slc-fg);
+  border-radius: 2px 14px 14px 2px;
+  margin-bottom: 3px;
+  text-transform: var(--slc-case);
+}
+.gamepadcontextmenu_contextMenuItem.gpfocus,
+.gamepadcontextmenu_contextMenuItem.gamepadcontextmenu_Focused {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+}
+.gamepadcontextmenu_Destructive {
+  color: var(--c6) !important;
+}
+.gamepadcontextmenu_ContextMenuSeparator {
+  background: var(--c4) !important;
+  opacity: 0.4;
+}
+
+/* ══ MODAL DIALOGS ══════════════════════════════════════════════════ */
+.gamepaddialog_ModalPosition .gamepaddialog_GamepadDialogContent {
+  background: var(--slc-void) !important;
+  border-left: 6px solid var(--c2);
+  border-radius: 28px 6px 6px 28px;
+}
+
+/* ══ TEXT INPUTS ════════════════════════════════════════════════════ */
+.gamepaddialog_BasicTextInput {
+  background: var(--slc-panel-2) !important;
+  color: var(--slc-fg) !important;
+  border: none !important;
+  border-radius: 3px 16px 16px 3px !important;
+  font-family: var(--slc-font);
+  letter-spacing: 0.05em;
+}

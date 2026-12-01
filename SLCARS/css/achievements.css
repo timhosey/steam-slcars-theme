@@ -1,0 +1,92 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — achievements page
+   Tabs: main
+   Modules: achievementspage, achievementsheader, achievementslist,
+   achievementiconbase
+   ══════════════════════════════════════════════════════════════════════ */
+
+.achievementspage_Container {
+  background: var(--slc-void);
+}
+
+/* ── header: game, progress, big stats ──────────────────────────────── */
+.achievementsheader_Title {
+  color: var(--c3);
+  text-transform: var(--slc-case);
+  letter-spacing: 0.07em;
+  font-weight: 600;
+}
+.achievementsheader_BigStat,
+.achievementsheader_TextValue {
+  font-family: var(--slc-mono);
+  color: var(--c3);
+  font-variant-numeric: tabular-nums;
+}
+.achievementsheader_Label,
+.achievementsheader_ProgressLabel {
+  font-family: var(--slc-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c5);
+}
+.achievementsheader_Progress {
+  background: var(--slc-track) !important;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+/* ── list ────────────────────────────────────────────────────────── */
+.achievementslist_AchievementListItemBase {
+  background: var(--slc-panel);
+  border-radius: 3px 18px 18px 3px;
+  margin-bottom: var(--slc-gap);
+}
+.achievementslist_AchievementListItemBase.gpfocus {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 5px 0 0 var(--c3) !important;
+}
+.achievementslist_AchievementTitle {
+  color: #fff;
+  font-weight: 600;
+}
+.achievementslist_AchievementDescription {
+  color: var(--slc-fg);
+  opacity: 0.72;
+}
+.achievementslist_AchievementGlobalPercentage,
+.achievementslist_GlobalPercentage,
+.achievementslist_UnlockDate {
+  font-family: var(--slc-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c5);
+}
+
+/* per-achievement progress (stat-based achievements) */
+.achievementslist_ProgressBar {
+  background: var(--slc-track) !important;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.achievementslist_ProgressFill {
+  background: var(--c3) !important;
+}
+.achievementslist_ProgressCount,
+.achievementslist_ProgressLabel {
+  font-family: var(--slc-mono);
+  color: var(--c3);
+}
+
+/* locked */
+.achievementslist_Unachieved {
+  opacity: 0.4;
+}
+
+/* ── badge art squared into a plate; rare glow recoloured ──────────── */
+.achievementiconbase_Icon {
+  border-radius: 3px 12px 12px 3px;
+}
+.achievementiconbase_RareAchievementIconGlow {
+  filter: hue-rotate(0deg) saturate(0.6);
+  opacity: 0.6;
+}

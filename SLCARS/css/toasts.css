@@ -1,0 +1,90 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — notification toasts
+   Tabs: main + toasts
+
+   In Big Picture, toasts render through the gamepadtoasts module inside
+   the main window (there's a gamepadtoasts_GamepadToastPlaceholder in
+   the live root), and some builds also spin up a separate
+   notificationtoasts_* tab. Injected into both, so either way works.
+
+   Content classes come from the notificationcontent module.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* The class marker is the toast's left BORDER, not a pseudo-element.
+   v1.2.0 drew it as an absolutely-positioned ::before, but the popup
+   isn't a positioned box, so the stub sized itself to a taller ancestor
+   and poked out above and below the toast as an orange sliver. A border
+   can't escape its box. border-box keeps the border and the right-hand
+   plate inside Steam's width, so the toast no longer runs off-screen,
+   and the margin lifts it clear of the screen edge.                   */
+.gamepadtoasts_GamepadToastPopup {
+  position: relative;
+  box-sizing: border-box !important;
+  max-width: calc(100vw - var(--slc-gap) * 4) !important;
+  margin-right: calc(var(--slc-gap) * 3) !important;
+  margin-bottom: calc(var(--slc-gap) * 2) !important;
+  background: var(--slc-void) !important;
+  border: none !important;
+  border-left: 14px solid var(--c1) !important;
+  border-right: 5px solid var(--c2) !important;
+  border-radius: 22px 4px 4px 22px !important;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--slc-void), 0 0 24px rgba(0, 0, 0, 0.8) !important;
+}
+/* Steam's own toast plate sits inside the popup; let the void show */
+.gamepadtoasts_GamepadToastPopup > div {
+  background: transparent !important;
+}
+
+/* achievements get the gold plate */
+.gamepadtoasts_GamepadToastPopup:has(.notificationcontent_AchievementIcon) {
+  border-left-color: var(--c3) !important;
+  border-right-color: var(--c3) !important;
+}
+/* friends in mauve */
+.gamepadtoasts_GamepadToastPopup:has(.notificationcontent_FriendName) {
+  border-left-color: var(--c4) !important;
+}
+/* warnings in salmon */
+.gamepadtoasts_GamepadToastPopup.gamepadtoasts_Warning,
+.gamepadtoasts_GamepadToastPopup:has(.notificationcontent_Warning) {
+  border-left-color: var(--c6) !important;
+}
+
+/* ── type ────────────────────────────────────────────────────────── */
+.notificationcontent_Title,
+.notificationcontent_Header,
+.notificationcontent_FriendName {
+  color: #fff;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.notificationcontent_Body,
+.notificationcontent_Desc,
+.notificationcontent_Description,
+.notificationcontent_StandardNotificationDescription {
+  color: var(--slc-fg);
+  opacity: 0.78;
+}
+.notificationcontent_StandardNotificationSubText,
+.notificationcontent_Timestamp {
+  font-family: var(--slc-mono);
+  font-size: 0.8em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c5);
+}
+
+.notificationcontent_AchievementIcon,
+.notificationcontent_AppLogo {
+  border-radius: 3px 12px 12px 3px;
+  overflow: hidden;
+}
+
+.notificationcontent_ProgressBar {
+  background: var(--slc-track) !important;
+}
+.notificationcontent_ProgressLine {
+  background: var(--c3) !important;
+}

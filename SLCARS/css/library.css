@@ -1,0 +1,188 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — home and library
+   Tabs: main
+   Every module_Name here is checked against the mapping by
+   tools/check-selectors.py.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.gamepadlibrary_GamepadLibrary {
+  background: var(--slc-void);
+}
+
+/* ══ TAB STRIP ══════════════════════════════════════════════════════
+   Lozenge plates that never repeat a colour twice running.          */
+.gamepadtabbedpage_TabHeaderRowWrapper {
+  background: var(--slc-void) !important;
+}
+.gamepadtabbedpage_Tab {
+  background: var(--c1);
+  color: var(--slc-ink) !important;
+  border-radius: 3px var(--slc-cap) var(--slc-cap) 3px;
+  margin-right: var(--slc-gap);
+  padding: 2px 16px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.gamepadtabbedpage_Tab:nth-child(3n+2) { background: var(--c4); }
+.gamepadtabbedpage_Tab:nth-child(3n+3) { background: var(--c5); }
+.gamepadtabbedpage_Tab.gamepadtabbedpage_Selected,
+.gamepadtabbedpage_Tab.gamepadtabbedpage_Active {
+  background: var(--c3) !important;
+  opacity: 1;
+}
+.gamepadtabbedpage_TabTitle {
+  color: var(--slc-ink) !important;
+}
+/* count badges ("ALL GAMES 1932"): a dark inset plate with bright,
+   fixed-width digits. Steam sizes these for its wide font; in condensed
+   Antonio at that size the digits were too thin to read on the pill, so
+   they get real padding, weight and a touch more size. */
+.gamepadtabbedpage_TabCountBadge,
+.gamepadtabbedpage_TabBadge {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  height: auto !important;
+  margin-left: 0.55em;
+  padding: 0.12em 0.5em !important;
+  background: var(--slc-ink) !important;
+  border: none !important;
+  border-radius: 3px 999px 999px 3px !important;
+  box-shadow: none !important;
+}
+/* size goes on the OUTERMOST count element only — if Steam nests
+   TabCount inside TabCountBadge, an em size on both would compound */
+.gamepadtabbedpage_TabCountBadge,
+.gamepadtabbedpage_TabBadge,
+.gamepadtabbedpage_TabCount:not(.gamepadtabbedpage_TabCountBadge *):not(.gamepadtabbedpage_TabBadge *) {
+  font-size: 1.08em !important;
+}
+.gamepadtabbedpage_TabCount,
+.gamepadtabbedpage_TabCountBadge,
+.gamepadtabbedpage_TabBadge {
+  color: var(--slc-fg) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.06em !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none !important;
+}
+/* the selected tab is gold, so its badge digits go gold-on-ink too */
+.gamepadtabbedpage_Selected .gamepadtabbedpage_TabCountBadge,
+.gamepadtabbedpage_Selected .gamepadtabbedpage_TabCount {
+  color: var(--c3) !important;
+}
+
+/* ══ HOME: recent games row ═════════════════════════════════════════ */
+/* LCARS section headings: a rounded end-cap plate, then the label.
+   Drawn as an inline pseudo on the label itself, so it doesn't depend
+   on how Steam lays the surrounding header out. (A block-level rule on
+   the header container didn't render in the first build.) */
+.gamepadhomerecentgames_RecentGamesHeaderLabel,
+.appgrid_AppGridSectionLabel,
+.homestorecarousel_Header {
+  color: var(--c3);
+  font-weight: 600;
+}
+.gamepadhomerecentgames_RecentGamesHeaderLabel::before,
+.appgrid_AppGridSectionLabel::before,
+.homestorecarousel_Header::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 0.78em;
+  margin-right: 0.45em;
+  vertical-align: -0.04em;
+  border-radius: 999px 3px 3px 999px;
+  background: var(--c2);
+}
+
+/* ══ HOME: what's new ═══════════════════════════════════════════════ */
+.gamepadhomewhatsnew_EventPreviewContainer {
+  background: var(--slc-panel);
+  border-radius: 3px 18px 18px 3px;
+  overflow: hidden;
+}
+.gamepadhomewhatsnew_EventType {
+  font-family: var(--slc-mono);
+  color: var(--c5);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.gamepadhomewhatsnew_Title {
+  color: var(--slc-fg);
+}
+
+/* ══ CAPSULES ═══════════════════════════════════════════════════════ */
+.appportrait_LibraryItemBox,
+.appportrait_Portrait,
+.libraryassetimage_Container {
+  border-radius: 3px 16px 16px 3px;
+  overflow: hidden;
+}
+
+/* selection is a gold plate edge, not Steam's glow and grow */
+.appportrait_LibraryItemBox:is(.gpfocus, :focus) {
+  box-shadow: 0 0 0 4px var(--c3) !important;
+  transform: none !important;
+}
+.appportrait_LibraryItemBoxShine {
+  display: none !important;
+}
+
+.appportrait_LibraryItemBoxTitle,
+.appportrait_CarouselItemLabel {
+  text-transform: var(--slc-case);
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--slc-fg);
+}
+.appportrait_PlaytimeDetails,
+.appportrait_PlayedRecent,
+.appportrait_PlayedTotal {
+  font-family: var(--slc-mono);
+  color: var(--c5);
+  letter-spacing: 0.08em;
+}
+
+/* download / uninstalled bars on capsules */
+.appportrait_UninstalledProgressBar,
+.appportrait_BarDownloading {
+  background: var(--c2) !important;
+}
+
+/* ══ GRID + COLLECTIONS ═════════════════════════════════════════════ */
+.appgrid_Rule,
+.allcollections_Rule {
+  background: var(--c4) !important;
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+.allcollections_Collection {
+  border-radius: 3px 18px 18px 3px;
+  overflow: hidden;
+}
+.allcollections_Collection:is(.gpfocus, :focus) {
+  box-shadow: 0 0 0 4px var(--c3) !important;
+}
+.allcollections_CollectionLabel {
+  text-transform: var(--slc-case);
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.allcollections_CollectionLabelCount {
+  font-family: var(--slc-mono);
+  color: var(--c5);
+}
+
+/* sort / filter header */
+.gamepadlibrary_AppGridFilterHeaderAsButton {
+  background: var(--c4) !important;
+  color: var(--slc-ink) !important;
+  border-radius: var(--slc-cap);
+}
+.gamepadlibrary_AppGridFilterHeaderAsButton.gpfocus {
+  background: var(--c3) !important;
+}

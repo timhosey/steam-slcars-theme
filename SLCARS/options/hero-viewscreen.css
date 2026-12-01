@@ -1,0 +1,195 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Hero Art: Viewscreen  (default)
+
+   Steam paints the focused game's key art as a full-bleed backdrop
+   behind the home carousel. LCARS shows imagery in a framed display,
+   never as wallpaper, so this moves Steam's own backdrop element into a
+   letterboxed viewscreen in the empty header band — between the RECENT
+   GAMES heading and the search/clock cluster — and leaves the carousel
+   sitting on void. Because it's still Steam's element, it keeps
+   crossfading as focus moves along the row.
+
+   Two animations make it read as a live Starfleet display:
+     · SCAN  — the strip shows only a narrow band of the art, so it
+               pans slowly down through the whole image and back, like a
+               sensor sweep, holding at each end.
+     · SWEEP — a thin gold scan line crosses the screen every few
+               seconds.
+   Both animate `transform` and `opacity` only — the two properties the
+   GPU composites without repainting. (Animating object-position /
+   background-position would repaint every frame.) Both stop with the
+   "Live Activity Bars" switch and with the system reduce-motion setting.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── GEOMETRY ────────────────────────────────────────────────────────
+   Measured from a Bazzite Big Picture screenshot at 1348×758, in px
+   from the top-left of the content well. If the strip lands in the
+   wrong place, tune these and nothing else.                           */
+:root {
+  --slc-vs-top:    12px;    /* clear of the header icons' row          */
+  --slc-vs-left:  234px;    /* just past the RECENT GAMES heading      */
+  --slc-vs-right: 250px;    /* stops short of search / bell / clock    */
+  --slc-vs-height: 76px;    /* ends ~9px above the carousel            */
+  --slc-vs-cap:    42px;    /* end caps; ≥ half the height, so the
+                               rounded end never eats into the glass   */
+
+  /* How tall the art is laid out relative to the strip. Steam's
+     library heroes are ~3.1:1, which at this strip's width is ~3.2×
+     its height — so 320% shows the whole image over one scan. */
+  --slc-vs-scan-h: 320%;
+  --slc-vs-scan-time: 28s;
+  --slc-vs-sweep-time: 6s;
+}
+
+/* ── STRUCTURE (from tools/probe-hero.js on the device, v1.2.1) ────
+     Container                    one per page, always mounted
+       Images                     same box as Container
+         Background  (×1–2)       one per hero; a new one mounts on each
+           img.Image              focus change and the old one fades out.
+                                  Carries Steam's slow zoom (scale 1.08→1.1)
+         Preload                  display:none — next hero, loading
+   v1.2.0 treated Background as the strip and Images as its child. It's
+   the other way round, and Background is remounted on every focus move,
+   which is why the strip appeared late, showed black and vanished.
+   Now the strip is Container (stable), Images is the tall scanning
+   layer, and every Background just fills Images.                     */
+
+/* ── the strip: Steam's backdrop container, resized ─────────────── */
+.gamepadhomerecentgames_RecentGamesBackgroundContainer {
+  position: absolute !important;
+  top: var(--slc-vs-top) !important;
+  left: var(--slc-vs-left) !important;
+  right: var(--slc-vs-right) !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: var(--slc-vs-height) !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  background: var(--slc-void) !important;
+  pointer-events: none;
+  /* Steam fades the backdrop into the page with a mask; a viewscreen
+     has hard edges */
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* ── SCAN ────────────────────────────────────────────────────────────
+   Images is laid out taller than the strip and slid up and back with
+   transform. translateY(%) is relative to its own height, so
+   `-100% + strip height` lands exactly on the bottom of the art.     */
+.gamepadhomerecentgames_RecentGamesBackgroundImages {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: var(--slc-vs-scan-h) !important;
+  filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: transform;
+  animation: slc-vs-scan var(--slc-vs-scan-time) ease-in-out infinite;
+  /* start a quarter of the way in, so a PAUSED scan (motion off,
+     reduced motion) rests on a crop ~40% down the art, not the top */
+  animation-delay: calc(var(--slc-vs-scan-time) * -0.25);
+}
+@keyframes slc-vs-scan {
+  0%, 8%    { transform: translateY(0); }
+  46%, 54%  { transform: translateY(calc(-100% + var(--slc-vs-height))); }
+  92%, 100% { transform: translateY(0); }
+}
+
+/* each hero layer fills the tall scanning box. Steam's zoom drift is
+   tuned for full-screen; in a letterbox it reads as wobble, so it's
+   off — the scan replaces it. Steam's own fade between heroes is on
+   the img and is left alone, so focus changes still crossfade.      */
+.gamepadhomerecentgames_RecentGamesBackground {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 1 !important;
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.gamepadhomerecentgames_RecentGamesBackgroundImage {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+  filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+/* ── END CAPS — both from one pseudo-element ────────────────────────
+   A full-width box, fully rounded, painted with the cap colour at each
+   end and clear glass between; the void bands are the hairline gaps.
+   Above Images in paint order, so the art scrolls behind the caps.   */
+.gamepadhomerecentgames_RecentGamesBackgroundContainer::before {
+  content: "" !important;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    var(--c4)       0                                   var(--slc-vs-cap),
+    var(--slc-void) var(--slc-vs-cap)                   calc(var(--slc-vs-cap) + 5px),
+    transparent     calc(var(--slc-vs-cap) + 5px)       calc(100% - var(--slc-vs-cap) - 5px),
+    var(--slc-void) calc(100% - var(--slc-vs-cap) - 5px) calc(100% - var(--slc-vs-cap)),
+    var(--c4)       calc(100% - var(--slc-vs-cap))      100%
+  ) !important;
+}
+
+/* ── SWEEP ───────────────────────────────────────────────────────────
+   A pseudo the width of the glass, with a soft trail ending in a crisp
+   gold line at its right edge. It slides from fully left (line at the
+   left cap) to resting (line at the right cap), fading out at the end,
+   then waits for the next pass. The strip clips it.                  */
+.gamepadhomerecentgames_RecentGamesBackgroundContainer::after {
+  content: "" !important;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--slc-vs-cap) + 5px);
+  right: calc(var(--slc-vs-cap) + 5px);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent                                         calc(100% - 90px),
+    color-mix(in srgb, var(--c3) 22%, transparent)      calc(100% - 3px),
+    var(--c3)                                           calc(100% - 3px)
+  ) !important;
+  opacity: 0;
+  transform: translateX(-100%);
+  will-change: transform, opacity;
+  animation: slc-vs-sweep var(--slc-vs-sweep-time) linear infinite;
+}
+@keyframes slc-vs-sweep {
+  0%        { transform: translateX(-100%); opacity: 0; }
+  3%        { opacity: 0.9; }
+  32%       { transform: translateX(0);     opacity: 0.9; }
+  36%, 100% { transform: translateX(0);     opacity: 0; }
+}
+
+/* ── reduced motion: pause the scan on a still crop, no sweep ──── */
+@media (prefers-reduced-motion: reduce) {
+  .gamepadhomerecentgames_RecentGamesBackgroundImages {
+    animation-play-state: paused !important;
+  }
+  .gamepadhomerecentgames_RecentGamesBackgroundContainer::after {
+    display: none !important;
+  }
+}

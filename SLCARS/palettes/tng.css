@@ -1,0 +1,11 @@
+/* TNG — the canonical Okudagram set. Peach, orange, gold, mauve. */
+:root {
+  --c1:     #ff9c5a;
+  --c2:     #ff7700;
+  --c3:     #ffcc66;
+  --c4:     #cc99cc;
+  --c5:     #7a9cff;
+  --c6:     #cc6677;
+  --slc-fg: #ffcf9a;
+  --slc-ink:#1a0d00;
+}

@@ -1,0 +1,264 @@
+{
+  "name": "SLCARS",
+  "display_name": "SLCARS — LCARS for Steam",
+  "author": "tim",
+  "version": "v1.2.2",
+  "description": "Library Computer Access and Retrieval System. An Okudagram treatment of the Steam Deck UI: elbow frames, a coded side rail, lozenge controls and five period-accurate palettes. Covers the library, game pages, Quick Access, the Steam menu, achievements, notifications, settings, downloads, store and the on-screen keyboard.",
+  "target": [
+    "System-Wide"
+  ],
+  "manifest_version": 9,
+  "tabs": {
+    "default": [
+      "SP",
+      "QuickAccess",
+      "MainMenu",
+      "Steam Big Picture Mode"
+    ],
+    "ui": [
+      "SP",
+      "QuickAccess",
+      "MainMenu",
+      "Steam Big Picture Mode"
+    ],
+    "main": [
+      "SP",
+      "Steam Big Picture Mode"
+    ],
+    "qam": [
+      "QuickAccess"
+    ],
+    "menu": [
+      "MainMenu"
+    ],
+    "toasts": [
+      "notificationtoasts.*"
+    ],
+    "all": [
+      "SP",
+      "QuickAccess",
+      "MainMenu",
+      "Steam Big Picture Mode",
+      "notificationtoasts.*"
+    ]
+  },
+  "inject": {
+    "shared.css": [
+      "all"
+    ],
+    "css/frame.css": [
+      "main"
+    ],
+    "css/library.css": [
+      "main"
+    ],
+    "css/appdetails.css": [
+      "main"
+    ],
+    "css/achievements.css": [
+      "main"
+    ],
+    "css/store.css": [
+      "main"
+    ],
+    "css/downloads.css": [
+      "main"
+    ],
+    "css/keyboard.css": [
+      "all"
+    ],
+    "css/settings.css": [
+      "ui"
+    ],
+    "css/qam.css": [
+      "qam"
+    ],
+    "css/mainmenu.css": [
+      "menu"
+    ],
+    "css/toasts.css": [
+      "main",
+      "toasts"
+    ]
+  },
+  "patches": {
+    "Colour Palette": {
+      "default": "TNG",
+      "type": "dropdown",
+      "values": {
+        "TNG": {
+          "palettes/tng.css": [
+            "all"
+          ]
+        },
+        "LCARS 24": {
+          "palettes/lcars24.css": [
+            "all"
+          ]
+        },
+        "Voyager": {
+          "palettes/voyager.css": [
+            "all"
+          ]
+        },
+        "DS9": {
+          "palettes/ds9.css": [
+            "all"
+          ]
+        },
+        "Red Alert": {
+          "palettes/alert.css": [
+            "all"
+          ]
+        }
+      }
+    },
+    "Hero Art": {
+      "default": "Stock",
+      "type": "dropdown",
+      "values": {
+        "Viewscreen": {
+          "options/hero-viewscreen.css": [
+            "main"
+          ]
+        },
+        "Off": {
+          "options/hero-off.css": [
+            "main"
+          ]
+        },
+        "Stock": {}
+      }
+    },
+    "Frame Rail": {
+      "default": "Yes",
+      "type": "checkbox",
+      "values": {
+        "Yes": {},
+        "No": {
+          "options/rail-off.css": [
+            "main"
+          ]
+        }
+      }
+    },
+    "Rail Side": {
+      "default": "Left",
+      "type": "dropdown",
+      "values": {
+        "Left": {},
+        "Right": {
+          "options/rail-right.css": [
+            "main"
+          ]
+        }
+      }
+    },
+    "Elbow Sweep": {
+      "default": "Standard",
+      "type": "slider",
+      "values": {
+        "Square": {
+          "options/elbow-square.css": [
+            "all"
+          ]
+        },
+        "Hard": {
+          "options/elbow-hard.css": [
+            "all"
+          ]
+        },
+        "Standard": {},
+        "Soft": {
+          "options/elbow-soft.css": [
+            "all"
+          ]
+        }
+      }
+    },
+    "Scanlines": {
+      "default": "No",
+      "type": "checkbox",
+      "values": {
+        "Yes": {
+          "options/scanlines.css": [
+            "main"
+          ]
+        },
+        "No": {}
+      }
+    },
+    "Live Activity Bars": {
+      "default": "Yes",
+      "type": "checkbox",
+      "values": {
+        "Yes": {},
+        "No": {
+          "options/motion-off.css": [
+            "all"
+          ]
+        }
+      }
+    },
+    "Uppercase Everything": {
+      "default": "Yes",
+      "type": "checkbox",
+      "values": {
+        "Yes": {
+          "options/uppercase.css": [
+            "all"
+          ]
+        },
+        "No": {}
+      }
+    },
+    "Custom Accent": {
+      "default": "No",
+      "type": "checkbox",
+      "values": {
+        "Yes": {
+          "options/accent-custom.css": [
+            "all"
+          ]
+        },
+        "No": {}
+      },
+      "components": [
+        {
+          "name": "Accent colour",
+          "type": "color-picker",
+          "on": "Yes",
+          "default": "#ffcc66",
+          "css_variable": "--slcars-accent",
+          "tabs": [
+            "all"
+          ]
+        }
+      ]
+    },
+    "Custom Background": {
+      "default": "No",
+      "type": "checkbox",
+      "values": {
+        "Yes": {
+          "options/bg-image.css": [
+            "main"
+          ]
+        },
+        "No": {}
+      },
+      "components": [
+        {
+          "name": "Background image",
+          "type": "image-picker",
+          "on": "Yes",
+          "default": "SLCARS/backgrounds/starfield.jpg",
+          "css_variable": "--slcars-bg-image",
+          "tabs": [
+            "main"
+          ]
+        }
+      ]
+    }
+  }
+}

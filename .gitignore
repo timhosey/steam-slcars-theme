@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# mapping cache fetched by tools/check-selectors.py
+SLCARS/tools/.cache/
+
+# dumps from the device (may contain account details)
+slcars-dump.txt
+slcars-hero.txt
+slcars-*.txt
+
+# sound files assembled into the pack by the install scripts
+audio/SLCARS/sfx/*.mp3

@@ -1,0 +1,14 @@
+/* Scanlines: Yes — a CRT overlay above everything, click-through.
+   Hung off the root's content split so it sits inside the frame. */
+.gamepadui_MainNavMenuMainSplit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgba(0, 0, 0, 0.26) 2px 4px
+  );
+}

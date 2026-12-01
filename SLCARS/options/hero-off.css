@@ -1,0 +1,8 @@
+/* Hero Art: Off — no backdrop at all. The focused capsule carries the
+   game's art on its own. Hidden with opacity rather than display:none
+   so Steam's own logic, which still drives the element, isn't
+   disturbed. */
+.gamepadhomerecentgames_RecentGamesBackgroundContainer {
+  opacity: 0 !important;
+  pointer-events: none;
+}

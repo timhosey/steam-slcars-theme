@@ -1,0 +1,79 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — downloads
+   Tabs: main
+   ══════════════════════════════════════════════════════════════════════ */
+
+.downloads_DownloadsPage {
+  background: var(--slc-void);
+}
+
+.downloads_SectionTitle {
+  color: var(--c3);
+  font-weight: 600;
+}
+.downloads_SectionDivider,
+.downloads_Rule {
+  background: var(--c4) !important;
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.5;
+}
+
+/* ── queue rows ──────────────────────────────────────────────────── */
+.downloads_SectionItem {
+  background: var(--slc-panel);
+  border-radius: 3px 18px 18px 3px;
+  margin-bottom: var(--slc-gap);
+}
+.downloads_SectionItem.gpfocus {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 5px 0 0 var(--c3) !important;
+}
+/* the active download leads the list in orange */
+.downloads_SectionItem.downloads_Active,
+.downloads_SectionItem.downloads_Downloading {
+  box-shadow: inset 5px 0 0 var(--c2);
+}
+
+.downloads_Name,
+.downloads_Title {
+  color: #fff;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* ── progress ────────────────────────────────────────────────────── */
+.downloads_ProgressBar {
+  background: var(--slc-track) !important;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.downloads_Progress {
+  background: var(--c2) !important;
+}
+.downloads_Percentage,
+.downloads_TimeRemaining,
+.downloads_Value,
+.downloads_Denominator {
+  font-family: var(--slc-mono);
+  color: var(--c3);
+  font-variant-numeric: tabular-nums;
+}
+.downloads_Error {
+  color: var(--c6) !important;
+}
+
+/* ── buttons ─────────────────────────────────────────────────────── */
+.downloads_PauseResumeButton,
+.downloads_PlayButton,
+.downloads_Button {
+  background: var(--c4) !important;
+  color: var(--slc-ink) !important;
+  border-radius: var(--slc-cap) !important;
+}
+.downloads_PauseResumeButton.gpfocus,
+.downloads_PlayButton.gpfocus,
+.downloads_Button.gpfocus {
+  background: var(--c3) !important;
+}
