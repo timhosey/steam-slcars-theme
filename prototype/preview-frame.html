@@ -401,7 +401,11 @@ body *:not(svg):not(svg *) {
          calc(var(--slc-rail) + var(--slc-gap) * 2);
   width: auto !important;
   height: auto !important;
-  overflow: hidden;
+  /* clip sideways only — the avatar plate (below) sits above the top
+     edge, in the arm. overflow-x: clip, unlike hidden, doesn't turn
+     the visible y axis into a scroller. */
+  overflow: visible !important;
+  overflow-x: clip !important;
   border-top-left-radius: max(0px, calc(var(--slc-elbow-in) - var(--slc-gap)));
 }
 
@@ -436,13 +440,33 @@ body *:not(svg):not(svg *) {
    where Steam draws the RB tab glyph on detail pages, so they collide.
    The arm is static chrome on every screen, so the avatar becomes a
    square plate set into its right end, cut off from the bar by void
-   gaps like any other LCARS segment. Its header item is moved rather
-   than just the image, so gamepad focus still lands on it.          */
+   gaps like any other LCARS segment.
+
+   Probed on the device (tools/probe-avatar.js, v1.2.2):
+     Header (pos:absolute, z 6000, at the well's top-left, full width)
+       HeaderItem
+         CurrentUserAvatar > div > .avatarHolder
+           .avatarStatus   absolute 26×26 status colour (green in-game)
+           img.avatar
+           .avatarFrame    Points Shop frame
+   v1.2.1 used position:fixed, which resolved against the well rather
+   than the screen, so the plate landed on the clock. This version
+   positions it ABSOLUTELY against Header, whose box is known: top at
+   bar + 2·gap, right edge on the screen edge. Two things make that
+   reach the arm:
+     · Header's z-index goes above the arm's (7000). Header has no
+       background and sits below the arm, so only the plate overlaps.
+     · The well clips horizontally only (overflow-x: clip leaves the
+       y axis visible), so the plate can sit above the well's top edge.
+   v1.2.1 also stretched .avatarStatus to the plate's full size, which
+   painted it solid green over the picture; it's now a thin edge.    */
 :root { --slc-arm-avatar-right: 30px; }
-:is(.header_HeaderItem:has(.header_CurrentUserAvatar),
-    .header_CurrentUserAvatar:not(.header_HeaderItem *)) {
-  position: fixed !important;
-  top: var(--slc-gap) !important;
+.header_Header {
+  z-index: 7003 !important;
+}
+.header_HeaderItem:has(.header_CurrentUserAvatar) {
+  position: absolute !important;
+  top: calc(-1 * (var(--slc-bar) + var(--slc-gap))) !important;
   right: calc(var(--slc-gap) + var(--slc-arm-avatar-right)) !important;
   left: auto !important;
   bottom: auto !important;
@@ -451,21 +475,37 @@ body *:not(svg):not(svg *) {
   min-width: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-  z-index: 7002 !important;
   overflow: hidden !important;
   border-radius: 3px !important;
   background: var(--slc-void) !important;
   box-shadow: 0 0 0 5px var(--slc-void) !important;
 }
 .header_CurrentUserAvatar,
-.header_CurrentUserAvatar *:not(.avatarFrame):not(.avatarFrame *) {
+.header_CurrentUserAvatar > div,
+.header_CurrentUserAvatar .avatarHolder,
+.header_CurrentUserAvatar img.avatar {
+  position: relative;
   width: 100% !important;
   height: 100% !important;
   min-width: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-.header_CurrentUserAvatar img { object-fit: cover; }
+.header_CurrentUserAvatar img.avatar {
+  position: static;
+  display: block;
+  object-fit: cover;
+}
+/* online status → a 3px edge on the plate's right, in Steam's colour */
+.header_CurrentUserAvatar .avatarStatus {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  width: 3px !important;
+  height: 100% !important;
+  z-index: 1;
+}
 /* Points Shop avatar frames overhang the plate; LCARS has no bezels */
 .header_CurrentUserAvatar .avatarFrame { display: none !important; }
 .header_HeaderItem.gpfocus:has(.header_CurrentUserAvatar) {
@@ -899,9 +939,9 @@ body *:not(svg):not(svg *) {
 html,body{margin:0;background:#000;overflow:hidden}
 /* stand-ins for Steam's own base styles that our layer sits on */
 .gamepadui_BasicUiRoot{position:absolute;left:0;top:0;width:1348px;height:758px;overflow:hidden}
-.gamepadui_MainNavMenuMainSplit{position:static;width:1348px;height:758px}
+.gamepadui_MainNavMenuMainSplit{position:static;width:1348px;height:758px;overflow:hidden}
 .gamepadui_Content,.gamepadui_BasicHome{position:relative;height:100%}
-.gamepadui_BasicHome{box-sizing:border-box;padding:18px 34px;
+.gamepadui_BasicHome{box-sizing:border-box;padding:48px 34px 18px;
   background:linear-gradient(160deg,#16324a,#0e141b 60%)}
 /* backdrop: nesting and Steam-side styles as probed on the device
    (tools/probe-hero.js): Container > Images > Background(img) + Preload */
@@ -913,7 +953,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 .gamepadhomerecentgames_RecentGamesBackgroundImagePreload{display:none}
 .header_HeaderItem{display:flex}
 .header_CurrentUserAvatar{width:34px;height:34px}
-.hdr{position:relative;display:flex;justify-content:flex-end;gap:22px;color:#fff;font-size:18px;margin-bottom:14px}
+.hdr{position:absolute;top:0;left:0;right:0;height:40px;z-index:6000;display:flex;align-items:center;justify-content:flex-end;gap:22px;padding-right:12px;color:#fff;font-size:18px}
 .gamepadhomerecentgames_RecentGamesHeader{position:relative}
 .gamepadhomerecentgames_RecentGamesHeaderLabel{font-size:22px;letter-spacing:.06em}
 .row,.tabs{position:relative}
@@ -926,13 +966,13 @@ html,body{margin:0;background:#000;overflow:hidden}
 <div class="gamepadui_SteamUIPopupWindow">
  <div class="BasicUI GamepadMode gamepadui_BasicUiRoot">
   <div class="gamepadui_MainNavMenuMainSplit">
+     <div class="header_Header hdr"><span>&#9906;</span><span>&#9993;</span><span class="header_Clock">3:33 PM</span>
+       <div class="header_HeaderItem"><div class="header_CurrentUserAvatar ingame"><div><div class="header_Avatar avatarHolder ingame" style="display:flex"><div class="avatarStatus right" style="position:absolute;left:3px;top:0;width:100%;height:100%;background:rgb(89,191,64)"></div><img class="avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjNmE4Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIyNiIgcj0iMTMiIGZpbGw9IiNmZGIiLz48cmVjdCB4PSIxMiIgeT0iNDQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMzU3Ii8+PC9zdmc+"><div class="avatarFrame" style="position:absolute;inset:-6px;border:4px solid red"></div></div></div></div></div></div>
    <div class="gamepadui_Content"><div class="gamepadui_BasicHome gamepadui_OpaqueBackground">
      <div class="gamepadhomerecentgames_RecentGamesBackgroundContainer"><div class="gamepadhomerecentgames_RecentGamesBackgroundImages">
        <div class="gamepadhomerecentgames_RecentGamesBackground"><input style="display:none"><img class="gamepadhomerecentgames_RecentGamesBackgroundImage" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjYyMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFiMmE0YSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM3YTNhNmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjMDZhM2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSI2MjAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIxMTgwIiBjeT0iMTIwIiByPSI3MCIgZmlsbD0iI2YyYzE0ZSIvPjxyZWN0IHg9IjMwMCIgeT0iMjkwIiB3aWR0aD0iMTMyMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzliZSIvPjxwYXRoIGQ9Ik0wIDYyMCBMNTAwIDQ3MCBMOTAwIDU2MCBMMTQwMCA0NDAgTDE5MjAgNjIwWiIgZmlsbD0iIzIyMSIvPjwvc3ZnPg=="></div>
        <div class="gamepadhomerecentgames_RecentGamesBackgroundImagePreload"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjYyMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFiMmE0YSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM3YTNhNmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjMDZhM2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSI2MjAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIxMTgwIiBjeT0iMTIwIiByPSI3MCIgZmlsbD0iI2YyYzE0ZSIvPjxyZWN0IHg9IjMwMCIgeT0iMjkwIiB3aWR0aD0iMTMyMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzliZSIvPjxwYXRoIGQ9Ik0wIDYyMCBMNTAwIDQ3MCBMOTAwIDU2MCBMMTQwMCA0NDAgTDE5MjAgNjIwWiIgZmlsbD0iIzIyMSIvPjwvc3ZnPg=="></div>
      </div><div></div></div>
-     <div class="header_Header hdr"><span>&#9906;</span><span>&#9993;</span><span class="header_Clock">3:33 PM</span>
-       <div class="header_HeaderItem"><div class="header_CurrentUserAvatar"><div class="avatarHolder"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjNmE4Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIyNiIgcj0iMTMiIGZpbGw9IiNmZGIiLz48cmVjdCB4PSIxMiIgeT0iNDQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMzU3Ii8+PC9zdmc+"></div><div class="avatarFrame" style="position:absolute;inset:-6px;border:4px solid red"></div></div></div></div>
      <div class="gamepadhomerecentgames_RecentGamesHeader"><span class="gamepadhomerecentgames_RecentGamesHeaderLabel">Recent Games</span></div>
      <div class="row"><div class="appportrait_LibraryItemBox big gpfocus"></div><div class="appportrait_LibraryItemBox" style="background:hsl(20,35%,32%)"></div><div class="appportrait_LibraryItemBox" style="background:hsl(200,35%,32%)"></div><div class="appportrait_LibraryItemBox" style="background:hsl(290,35%,32%)"></div><div class="appportrait_LibraryItemBox" style="background:hsl(120,35%,32%)"></div></div>
      <div class="tabs"><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">Controller Friendly</span><span class="gamepadtabbedpage_TabCountBadge">1202</span></div><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">All Games</span><span class="gamepadtabbedpage_TabCountBadge">1932</span></div><div class="gamepadtabbedpage_Tab gamepadtabbedpage_Selected"><span class="gamepadtabbedpage_TabTitle">Installed</span><span class="gamepadtabbedpage_TabCountBadge">74</span></div><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">Non-Steam</span><span class="gamepadtabbedpage_TabCountBadge">9</span></div></div>

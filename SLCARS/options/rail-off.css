@@ -11,8 +11,7 @@
 }
 
 /* no arm to hold the avatar: put it back in the header */
-:is(.header_HeaderItem:has(.header_CurrentUserAvatar),
-    .header_CurrentUserAvatar:not(.header_HeaderItem *)) {
+.header_HeaderItem:has(.header_CurrentUserAvatar) {
   position: relative !important;
   top: auto !important;
   right: auto !important;

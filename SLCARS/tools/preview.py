@@ -33,9 +33,9 @@ BASE = """
 html,body{margin:0;background:#000;overflow:hidden}
 /* stand-ins for Steam's own base styles that our layer sits on */
 .gamepadui_BasicUiRoot{position:absolute;left:0;top:0;width:1348px;height:758px;overflow:hidden}
-.gamepadui_MainNavMenuMainSplit{position:static;width:1348px;height:758px}
+.gamepadui_MainNavMenuMainSplit{position:static;width:1348px;height:758px;overflow:hidden}
 .gamepadui_Content,.gamepadui_BasicHome{position:relative;height:100%}
-.gamepadui_BasicHome{box-sizing:border-box;padding:18px 34px;
+.gamepadui_BasicHome{box-sizing:border-box;padding:48px 34px 18px;
   background:linear-gradient(160deg,#16324a,#0e141b 60%)}
 /* backdrop: nesting and Steam-side styles as probed on the device
    (tools/probe-hero.js): Container > Images > Background(img) + Preload */
@@ -47,7 +47,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 .gamepadhomerecentgames_RecentGamesBackgroundImagePreload{display:none}
 .header_HeaderItem{display:flex}
 .header_CurrentUserAvatar{width:34px;height:34px}
-.hdr{position:relative;display:flex;justify-content:flex-end;gap:22px;color:#fff;font-size:18px;margin-bottom:14px}
+.hdr{position:absolute;top:0;left:0;right:0;height:40px;z-index:6000;display:flex;align-items:center;justify-content:flex-end;gap:22px;padding-right:12px;color:#fff;font-size:18px}
 .gamepadhomerecentgames_RecentGamesHeader{position:relative}
 .gamepadhomerecentgames_RecentGamesHeaderLabel{font-size:22px;letter-spacing:.06em}
 .row,.tabs{position:relative}
@@ -89,13 +89,13 @@ def frame_page():
 <div class="gamepadui_SteamUIPopupWindow">
  <div class="BasicUI GamepadMode gamepadui_BasicUiRoot">
   <div class="gamepadui_MainNavMenuMainSplit">
+     <div class="header_Header hdr"><span>&#9906;</span><span>&#9993;</span><span class="header_Clock">3:33 PM</span>
+       <div class="header_HeaderItem"><div class="header_CurrentUserAvatar ingame"><div><div class="header_Avatar avatarHolder ingame" style="display:flex"><div class="avatarStatus right" style="position:absolute;left:3px;top:0;width:100%;height:100%;background:rgb(89,191,64)"></div><img class="avatar" src="{AVATAR}"><div class="avatarFrame" style="position:absolute;inset:-6px;border:4px solid red"></div></div></div></div></div></div>
    <div class="gamepadui_Content"><div class="gamepadui_BasicHome gamepadui_OpaqueBackground">
      <div class="gamepadhomerecentgames_RecentGamesBackgroundContainer"><div class="gamepadhomerecentgames_RecentGamesBackgroundImages">
        <div class="gamepadhomerecentgames_RecentGamesBackground"><input style="display:none"><img class="gamepadhomerecentgames_RecentGamesBackgroundImage" src="{HERO}"></div>
        <div class="gamepadhomerecentgames_RecentGamesBackgroundImagePreload"><img src="{HERO}"></div>
      </div><div></div></div>
-     <div class="header_Header hdr"><span>&#9906;</span><span>&#9993;</span><span class="header_Clock">3:33 PM</span>
-       <div class="header_HeaderItem"><div class="header_CurrentUserAvatar"><div class="avatarHolder"><img src="{AVATAR}"></div><div class="avatarFrame" style="position:absolute;inset:-6px;border:4px solid red"></div></div></div></div>
      <div class="gamepadhomerecentgames_RecentGamesHeader"><span class="gamepadhomerecentgames_RecentGamesHeaderLabel">Recent Games</span></div>
      <div class="row">{caps}</div>
      <div class="tabs">{tabs}</div>

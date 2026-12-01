@@ -5,6 +5,24 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.2.3 — 2026-11-30
+
+**Fixed**
+- **Avatar plate now actually lands in the top arm.** The probe
+  (`tools/probe-avatar.js`) showed v1.2.1's `position: fixed` resolved
+  against the content well, not the screen, so the plate sat on the
+  clock. It's now positioned absolutely against the header (whose box
+  is known), the header is raised above the arm, and the well clips
+  sideways only (`overflow-x: clip`) so the plate can sit above it.
+- **Avatar showed as a green square.** Steam's online-status layer is
+  a full-size coloured box behind the picture; v1.2.1 stretched it over
+  the image. It's now a 3px edge on the plate's right, still in
+  Steam's status colour.
+- Preview mirrors the probed header and avatar markup.
+
+The well no longer clips its top-left corner to a radius; the frame's
+fillet still draws the curve.
+
 ## v1.2.2 — 2026-11-30
 
 **Fixed**
