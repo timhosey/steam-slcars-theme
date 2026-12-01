@@ -528,7 +528,7 @@ body *:not(svg):not(svg *) {
 .searchbar_SearchFieldBackground {
   top: 4px !important;
   bottom: 4px !important;
-  left: 10px !important;
+  left: 6px !important;
   right: 6px !important;
   width: auto !important;
   height: auto !important;
@@ -538,6 +538,13 @@ body *:not(svg):not(svg *) {
   border-left: 14px solid var(--c2) !important;
   border-radius: 999px !important;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c2) 55%, transparent) !important;
+}
+/* magnifier and text start clear of the end cap (they sat on its edge) */
+.searchbar_SearchIconLeft {
+  margin-left: 12px !important;
+}
+.searchbar_SearchBox {
+  text-indent: 14px !important;
 }
 .searchbar_WhiteBackground {
   background: color-mix(in srgb, var(--c2) 10%, #000) !important;
@@ -611,44 +618,54 @@ body *:not(svg):not(svg *) {
 .gamepadtabbedpage_TabTitle {
   color: var(--slc-ink) !important;
 }
-/* count badges ("ALL GAMES 1932"): a dark inset plate with bright,
-   fixed-width digits. Steam sizes these for its wide font; in condensed
-   Antonio at that size the digits were too thin to read on the pill, so
-   they get real padding, weight and a touch more size. */
-.gamepadtabbedpage_TabCountBadge,
-.gamepadtabbedpage_TabBadge {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.2em;
-  height: auto !important;
-  margin-left: 0.55em;
-  padding: 0.12em 0.5em !important;
-  background: var(--slc-ink) !important;
-  border: none !important;
-  border-radius: 3px 999px 999px 3px !important;
-  box-shadow: none !important;
-}
-/* size goes on the OUTERMOST count element only — if Steam nests
-   TabCount inside TabCountBadge, an em size on both would compound */
+/* count lozenge ("ALL GAMES 1934")
+   On the device the count is a bare .TabCount inside the tab — no
+   badge wrapper — dimmed by Steam with opacity. v1.0.1 drew its plate
+   on TabCountBadge/TabBadge only, so nothing rendered, and its
+   "selected" rule turned the digits gold on the gold tab (invisible).
+   The plate now goes on whichever count element is OUTERMOST, so it
+   draws once whether or not Steam wraps the number:
+     ink lozenge · bright tabular digits · full opacity.
+   Selected tab: same ink plate, digits in the tab's gold, so the
+   number reads as "lit" rather than disappearing.                    */
 .gamepadtabbedpage_TabCountBadge,
 .gamepadtabbedpage_TabBadge,
 .gamepadtabbedpage_TabCount:not(.gamepadtabbedpage_TabCountBadge *):not(.gamepadtabbedpage_TabBadge *) {
-  font-size: 1.08em !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4em;
+  height: 1.45em !important;
+  box-sizing: border-box !important;
+  margin-left: 0.6em !important;
+  padding: 0 0.6em !important;
+  background: var(--slc-ink) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  font-size: 1em !important;
 }
 .gamepadtabbedpage_TabCount,
 .gamepadtabbedpage_TabCountBadge,
 .gamepadtabbedpage_TabBadge {
   color: var(--slc-fg) !important;
+  opacity: 1 !important;
   font-weight: 700 !important;
-  line-height: 1.2 !important;
+  line-height: 1 !important;
   letter-spacing: 0.06em !important;
   font-variant-numeric: tabular-nums;
   text-shadow: none !important;
 }
-/* the selected tab is gold, so its badge digits go gold-on-ink too */
-.gamepadtabbedpage_Selected .gamepadtabbedpage_TabCountBadge,
-.gamepadtabbedpage_Selected .gamepadtabbedpage_TabCount {
+/* a nested count inside a badge shouldn't draw its own plate */
+:is(.gamepadtabbedpage_TabCountBadge, .gamepadtabbedpage_TabBadge) .gamepadtabbedpage_TabCount {
+  background: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+/* selected tab: gold digits on the ink plate */
+:is(.gamepadtabbedpage_Selected, .gamepadtabbedpage_Active) :is(
+  .gamepadtabbedpage_TabCount, .gamepadtabbedpage_TabCountBadge, .gamepadtabbedpage_TabBadge) {
   color: var(--c3) !important;
 }
 
@@ -1001,7 +1018,7 @@ html,body{margin:0;background:#000;overflow:hidden}
      </div><div></div></div>
      <div class="gamepadhomerecentgames_RecentGamesHeader"><span class="gamepadhomerecentgames_RecentGamesHeaderLabel">Recent Games</span></div>
      <div class="row"><div class="appportrait_LibraryItemBox big gpfocus"></div><div class="appportrait_LibraryItemBox" style="background:hsl(20,35%,32%)"></div><div class="appportrait_LibraryItemBox" style="background:hsl(200,35%,32%)"></div><div class="appportrait_LibraryItemBox" style="background:hsl(290,35%,32%)"></div><div class="appportrait_LibraryItemBox" style="background:hsl(120,35%,32%)"></div></div>
-     <div class="tabs"><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">Controller Friendly</span><span class="gamepadtabbedpage_TabCountBadge">1202</span></div><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">All Games</span><span class="gamepadtabbedpage_TabCountBadge">1932</span></div><div class="gamepadtabbedpage_Tab gamepadtabbedpage_Selected"><span class="gamepadtabbedpage_TabTitle">Installed</span><span class="gamepadtabbedpage_TabCountBadge">74</span></div><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">Non-Steam</span><span class="gamepadtabbedpage_TabCountBadge">9</span></div></div>
+     <div class="tabs"><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">Controller Friendly</span><span class="gamepadtabbedpage_TabCount" style="opacity:.5">1202</span></div><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">All Games</span><span class="gamepadtabbedpage_TabCount" style="opacity:.5">1932</span></div><div class="gamepadtabbedpage_Tab gamepadtabbedpage_Selected"><span class="gamepadtabbedpage_TabTitle">Installed</span><span class="gamepadtabbedpage_TabCount" style="opacity:.5">74</span></div><div class="gamepadtabbedpage_Tab"><span class="gamepadtabbedpage_TabTitle">Non-Steam</span><span class="gamepadtabbedpage_TabCount" style="opacity:.5">9</span></div></div>
    </div></div>
   </div>
  </div>

@@ -81,7 +81,7 @@ def frame_page():
            ''.join('<div class="appportrait_LibraryItemBox" style="background:hsl(%d,35%%,32%%)"></div>' % h
                    for h in (20, 200, 290, 120))
     tabs = ''.join('<div class="gamepadtabbedpage_Tab%s"><span class="gamepadtabbedpage_TabTitle">%s</span>'
-                   '<span class="gamepadtabbedpage_TabCountBadge">%s</span></div>'
+                   '<span class="gamepadtabbedpage_TabCount" style="opacity:.5">%s</span></div>'
                    % (" gamepadtabbedpage_Selected" if i == 2 else "", t, n)
                    for i, (t, n) in enumerate([("Controller Friendly", "1202"), ("All Games", "1932"),
                                                ("Installed", "74"), ("Non-Steam", "9")]))

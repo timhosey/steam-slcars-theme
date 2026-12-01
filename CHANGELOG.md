@@ -5,6 +5,18 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.2.5 — 2026-11-30
+
+**Fixed**
+- **Tab counts unreadable, and invisible on the selected tab.** The
+  count on the device is a bare `TabCount` with no badge wrapper; the
+  v1.0.1 plate only targeted the wrappers, so it never drew, and its
+  selected-tab rule made the digits gold on the gold tab. The ink
+  lozenge now goes on whichever count element is outermost, at full
+  opacity, with bright tabular digits — gold digits on the selected
+  tab. The preview now uses the bare count, as Steam does.
+- **Search magnifier sat on the end cap.** Icon and text moved right.
+
 ## v1.2.4 — 2026-11-30
 
 **Fixed**
