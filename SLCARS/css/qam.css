@@ -17,17 +17,17 @@
   background: var(--slc-void) !important;
 }
 
-/* the whole panel opens on a fat orange spine with an elbow top.
-   border-box is load-bearing: the panel has a fixed width, and a 6px
-   border added OUTSIDE it pushed the content past the screen edge —
-   clipped buttons and labels on the right in the first build. */
+/* v1.0 hung a 6px orange border with rounded ends down the panel's left
+   edge: it read as a loose bracket, not part of the frame. The tab
+   column itself is now the frame — a rail of solid blocks with an
+   elbow cap above and below — so the panel matches the main screen.
+   border-box stays load-bearing: the panel has a fixed width. */
 .quickaccessmenu_Menu {
   box-sizing: border-box !important;
   max-width: 100%;
   background: var(--slc-void) !important;
-  border-left: 6px solid var(--c2);
-  border-top-left-radius: 34px;
-  border-bottom-left-radius: 34px;
+  border: none !important;
+  border-radius: 0 !important;
   overflow: hidden;
 }
 .quickaccessmenu_PanelOuterNav,
@@ -37,27 +37,79 @@
   max-width: 100%;
 }
 
-/* ── tab spine ───────────────────────────────────────────────────── */
+/* ── tab rail ────────────────────────────────────────────────────────
+   A flex column: the caps are pseudo-elements that share the free
+   space above and below the tabs, so they fill whatever height Steam
+   gives the column without knowing it. The top cap sweeps into the
+   panel's top-left like the main frame's elbow.                     */
 .quickaccessmenu_Tabs {
-  background: var(--slc-void) !important;
+  display: flex !important;
+  flex-direction: column !important;
   gap: var(--slc-gap);
-  padding: var(--slc-gap) 0;
+  box-sizing: border-box !important;
+  padding: var(--slc-gap) var(--slc-gap) var(--slc-gap) 0 !important;
+  background: var(--slc-void) !important;
+}
+.quickaccessmenu_Tabs::before,
+.quickaccessmenu_Tabs::after {
+  content: "";
+  flex: 1 1 0;
+  min-height: 28px;
+  background: var(--c2);
+}
+.quickaccessmenu_Tabs::before {
+  order: -1;
+  border-top-left-radius: 30px 40px;
+}
+.quickaccessmenu_Tabs::after {
+  order: 99;
+  border-bottom-left-radius: 30px 40px;
 }
 .quickaccessmenu_Tab {
-  background: var(--c1);
-  border-radius: 3px;
-  opacity: 0.45;
+  flex: none;
+  background: var(--c1) !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
 }
-.quickaccessmenu_Tab:nth-child(3n+2) { background: var(--c4); }
-.quickaccessmenu_Tab:nth-child(3n+3) { background: var(--c5); }
-.quickaccessmenu_Tab.quickaccessmenu_Selected,
-.quickaccessmenu_Tab.gpfocus {
+.quickaccessmenu_Tab:nth-child(3n+2) { background: var(--c4) !important; }
+.quickaccessmenu_Tab:nth-child(3n+3) { background: var(--c5) !important; }
+/* selected: gold, and its right end rounded off as a pointer into the
+   panel it opened */
+.quickaccessmenu_Tab.quickaccessmenu_Selected {
   background: var(--c3) !important;
-  opacity: 1;
+  border-radius: 0 999px 999px 0 !important;
+}
+.quickaccessmenu_Tab.gpfocus {
+  background: var(--slc-fg) !important;
 }
 .quickaccessmenu_Tab svg {
   color: var(--slc-ink) !important;
   fill: currentColor;
+  opacity: 1 !important;
+}
+
+/* ── buttons in the panel (Steam's and Decky's plugin list) ─────────
+   LCARS buttons: a lozenge with a square-ish leading edge, label
+   right-aligned, no card behind it. The dark Field card that Steam
+   wraps every button in is dropped, so a list of buttons reads as a
+   stack of plates rather than boxes-within-boxes.                     */
+.quickaccessmenu_Menu .gamepaddialog_Field:has(.DialogButton) {
+  background: transparent !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+}
+.quickaccessmenu_Menu .DialogButton {
+  border-radius: 3px 999px 999px 3px !important;
+  letter-spacing: 0.1em;
+  box-shadow: none !important;
+}
+.quickaccessmenu_Menu .DialogButton.gpfocus,
+.quickaccessmenu_Menu .DialogButton:focus {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
 }
 
 /* ── title + section headers ────────────────────────────────────────── */

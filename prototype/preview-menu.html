@@ -312,7 +312,7 @@ body *:not(svg):not(svg *) {
   box-sizing: border-box !important;
   max-width: 100%;
   border: none !important;
-  padding-left: 22px !important;
+  padding-left: 0 !important;
   padding-right: 10px !important;
   overflow: hidden;
   counter-reset: slc-menu;
@@ -366,23 +366,39 @@ body *:not(svg):not(svg *) {
   pointer-events: none;
 }
 
-/* ── plates ──────────────────────────────────────────────────────── */
+/* ── plates ──────────────────────────────────────────────────────────
+   v1.1.0 inset the plates with padding on the menu, but on the device
+   they still started at the menu's left edge — on top of the spine,
+   which then showed only as slivers between rows — and the active row
+   ran out past the right edge, square-ended, clipping its label. Steam
+   offsets the item wrappers itself. So the wrappers' geometry is reset
+   and each plate carries its own offset: 16px spine + 6px void.      */
 .mainmenu_Menu > div {
   counter-increment: slc-menu;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
 }
 
 .mainmenu_Menu > div > .Panel.Focusable {
   display: flex !important;
   align-items: center;
   box-sizing: border-box !important;
-  width: 100% !important;
+  width: calc(100% - 22px) !important;
+  max-width: calc(100% - 22px) !important;
   min-height: 46px;
-  margin-bottom: var(--slc-gap);
+  margin: 0 0 var(--slc-gap) 22px !important;
   padding: 0 18px 0 14px !important;
   background: var(--c1);
   color: var(--slc-ink) !important;
-  border-radius: 2px 24px 24px 2px;
+  border-radius: 2px 24px 24px 2px !important;
   box-shadow: none !important;
+  transform: none !important;
   transition: background 0.1s linear;
 }
 

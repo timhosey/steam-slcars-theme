@@ -59,6 +59,7 @@ ATTR_TOKEN = re.compile(r'\[class[*^|~]="([_a-zA-Z0-9-]*)"\]')
 LITERAL_OK = {
     "BasicUI", "GamepadMode", "WideWindow", "Panel", "Focusable",
     "ModalOverlayContent", "ModalOverlayBackground", "FullModalOverlay",
+    "DialogButton",
     "noOpinionatedGlobalStyles", "avatar", "avatarHolder", "avatarStatus",
     "avatarFrame", "no-drag", "gpfocus", "gpfocuswithin", "online",
     "friendsui-container", "SliderControl", "SliderTrack", "FillArea",

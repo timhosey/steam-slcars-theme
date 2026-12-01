@@ -5,6 +5,32 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.2.6 — 2026-11-30
+
+**Fixed**
+- **Steam menu plates sat on top of the bracket spine**, so the spine
+  only showed as slivers between rows, and the active row ran past the
+  right edge square-ended, clipping its label. Steam offsets the item
+  wrappers itself; their geometry is now reset and each plate carries
+  its own 22px offset (16px spine + 6px void), with its rounded end
+  enforced.
+
+**Changed**
+- **Quick Access menu, LCARS pass.**
+  - The loose orange border with rounded ends down the panel's left is
+    gone. The tab column is now the frame: a rail of solid, full-
+    opacity blocks with elbow caps above and below that fill the
+    column's spare height.
+  - The selected tab is gold with its right end rounded into a pointer
+    toward the panel; the focused tab goes pale.
+  - Buttons (Steam's and Decky's plugin list) are lozenges with no dark
+    card behind them; focus turns them gold.
+
+**Added**
+- `tools/probe-menus.js`: box model of the Steam menu and QAM, for
+  fitting either if a fix misses.
+- `check-selectors.py` accepts Steam's literal `DialogButton` class.
+
 ## v1.2.5 — 2026-11-30
 
 **Fixed**
