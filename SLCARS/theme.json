@@ -2,7 +2,7 @@
   "name": "SLCARS",
   "display_name": "SLCARS — LCARS for Steam",
   "author": "tim",
-  "version": "v1.2.3",
+  "version": "v1.2.4",
   "description": "Library Computer Access and Retrieval System. An Okudagram treatment of the Steam Deck UI: elbow frames, a coded side rail, lozenge controls and five period-accurate palettes. Covers the library, game pages, Quick Access, the Steam menu, achievements, notifications, settings, downloads, store and the on-screen keyboard.",
   "target": [
     "System-Wide"

@@ -5,6 +5,16 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.2.4 — 2026-11-30
+
+**Fixed**
+- **Search bar rendered as a clipped slab.** Steam's field background is
+  45px tall inside a 40px clipping container, so the border lost its
+  bottom and right edges and the square corner sat on the frame's
+  curve. The field is now pinned inside the container with small
+  insets and drawn as an LCARS lozenge: solid end cap on the left, dark
+  glass, rounded right end. Steam's scale-in animation still runs.
+
 ## v1.2.3 — 2026-11-30
 
 **Fixed**

@@ -512,12 +512,38 @@ body *:not(svg):not(svg *) {
   box-shadow: 0 0 0 3px var(--c3) !important;
 }
 
-/* ── search bar (Steam paints it solid white) ───────────────────────── */
-.searchbar_SearchFieldBackground,
+/* ── search bar ──────────────────────────────────────────────────────
+   Probed structure (v1.2.2 avatar probe, header row):
+     SearchAndTitleContainer   the header's left part; overflow:hidden,
+                               40px tall, starts at the well's corner
+       SearchFieldBackground   Steam's white field: absolute, 45px tall,
+                               grows in with scaleX from the right
+       SearchIconLeft / SearchBox (input) / SearchIconRight
+   v1.2.0 bordered the field as-is: at 45px inside a 40px clip its bottom
+   and right borders were cut off, and its square corner sat on the
+   frame's curve. Now the field is pinned inside the container with
+   insets (beating Steam's own geometry), drawn as an LCARS lozenge — a
+   solid end cap on the left, dark glass, rounded right end — and kept
+   clear of the frame corner. Steam's scale-in animation still runs. */
+.searchbar_SearchFieldBackground {
+  top: 4px !important;
+  bottom: 4px !important;
+  left: 10px !important;
+  right: 6px !important;
+  width: auto !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  background: color-mix(in srgb, var(--c2) 10%, #000) !important;
+  border: none !important;
+  border-left: 14px solid var(--c2) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c2) 55%, transparent) !important;
+}
 .searchbar_WhiteBackground {
-  background: color-mix(in srgb, var(--c2) 12%, #000) !important;
-  border: 3px solid var(--c2) !important;
-  border-radius: 3px var(--slc-cap) var(--slc-cap) 3px !important;
+  background: color-mix(in srgb, var(--c2) 10%, #000) !important;
+  border: none !important;
+  border-left: 14px solid var(--c2) !important;
+  border-radius: var(--slc-cap) !important;
 }
 .searchbar_SearchBox,
 .searchbar_SearchBox input,
@@ -966,7 +992,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 <div class="gamepadui_SteamUIPopupWindow">
  <div class="BasicUI GamepadMode gamepadui_BasicUiRoot">
   <div class="gamepadui_MainNavMenuMainSplit">
-     <div class="header_Header hdr"><span>&#9906;</span><span>&#9993;</span><span class="header_Clock">3:33 PM</span>
+     <div class="header_Header hdr"><div class="searchbar_SearchAndTitleContainer searchbar_ShowingSearch" style="position:relative;flex:1;height:40px;overflow:hidden;align-self:flex-start"><div class="searchbar_SearchFieldBackground" style="position:absolute;left:0;top:0;width:100%;height:45px;background:#fff;transform-origin:right"></div><svg class="searchbar_SearchIconLeft" width="18" height="18" style="position:absolute;left:10px;top:11px;transform:translateX(20px)" fill="currentColor"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="3" fill="none"/></svg><input class="searchbar_SearchBox searchbar_Visible" placeholder="Search for games or profiles..." style="position:relative;z-index:1;margin-left:40px;width:calc(100% - 80px);height:40px;border:0;font-size:18px;outline:none"></div><span>&#9906;</span><span>&#9993;</span><span class="header_Clock">3:33 PM</span>
        <div class="header_HeaderItem"><div class="header_CurrentUserAvatar ingame"><div><div class="header_Avatar avatarHolder ingame" style="display:flex"><div class="avatarStatus right" style="position:absolute;left:3px;top:0;width:100%;height:100%;background:rgb(89,191,64)"></div><img class="avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjNmE4Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIyNiIgcj0iMTMiIGZpbGw9IiNmZGIiLz48cmVjdCB4PSIxMiIgeT0iNDQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMzU3Ii8+PC9zdmc+"><div class="avatarFrame" style="position:absolute;inset:-6px;border:4px solid red"></div></div></div></div></div></div>
    <div class="gamepadui_Content"><div class="gamepadui_BasicHome gamepadui_OpaqueBackground">
      <div class="gamepadhomerecentgames_RecentGamesBackgroundContainer"><div class="gamepadhomerecentgames_RecentGamesBackgroundImages">
