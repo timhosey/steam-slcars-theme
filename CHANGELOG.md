@@ -5,6 +5,23 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.3.1 — 2026-11-30
+
+**Fixed**
+- **Home tab badges.** WHAT'S NEW's unread marker (a badge with no
+  number) drew as an empty ink lozenge; empty badges are now a small
+  gold-ringed dot. FRIENDS' badge kept Steam's green inner pill inside
+  our ink plate; inner layers are cleared and the icon takes the digit
+  colour. Bare counts ("1934") are unchanged.
+
+**Changed**
+- **Home → Friends tab.** Favourites, "friends playing now" and
+  activity cards are LCARS plates (dark glass, coloured leading cap,
+  rounded right end) instead of square grey boxes with a square focus
+  frame; focus turns the cap gold. "View friends list" is a solid mauve
+  plate. Section titles get the end-cap; activity dates are blue and
+  the day rule a mauve bar.
+
 ## v1.3.0 — 2026-11-30
 
 **Changed**

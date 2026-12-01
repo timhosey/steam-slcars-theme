@@ -84,6 +84,36 @@
   color: var(--c3) !important;
 }
 
+/* badges that hold more than a number (FRIENDS: icon + count) carry
+   their own coloured inner pill — Steam's friends-green. Inside our
+   ink plate that read as green-on-green. Inner layers go clear and the
+   icon takes the digit colour. */
+:is(.gamepadtabbedpage_TabBadge, .gamepadtabbedpage_TabCountBadge) * {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+:is(.gamepadtabbedpage_TabBadge, .gamepadtabbedpage_TabCountBadge) svg {
+  fill: currentColor !important;
+  height: 0.95em;
+  width: auto;
+  margin-right: 0.35em;
+}
+/* a badge with no number (WHAT'S NEW's unread marker) was drawn as an
+   empty ink lozenge. Empty badges — no text, only empty children —
+   become a small gold dot instead. (A bare count like "1934" has no
+   child elements, so the :has(> *) guard keeps it a lozenge.)      */
+:is(.gamepadtabbedpage_TabBadge, .gamepadtabbedpage_TabCountBadge, .gamepadtabbedpage_TabCount):is(
+    :empty, :has(> *):not(:has(svg, img)):not(:has(*:not(:empty)))) {
+  min-width: 0 !important;
+  width: 0.6em !important;
+  height: 0.6em !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--slc-ink) !important;
+  box-shadow: inset 0 0 0 0.16em var(--c3) !important;
+}
+
 /* ══ HOME: recent games row ═════════════════════════════════════════ */
 /* LCARS section headings: a rounded end-cap plate, then the label.
    Drawn as an inline pseudo on the label itself, so it doesn't depend
@@ -106,6 +136,77 @@
   vertical-align: -0.04em;
   border-radius: 999px 3px 3px 999px;
   background: var(--c2);
+}
+
+/* ══ HOME: friends tab ══════════════════════════════════════════════
+   Favourites, "friends playing now" and the "view friends list" tile
+   were Steam's square grey boxes with a square grey focus frame. Now
+   LCARS plates: dark glass, coloured leading cap, rounded right end;
+   focus turns the cap gold and lifts the glass.                      */
+.gamepadhomefriends_Title,
+.gamepadhomefriends_FriendsHeader {
+  color: var(--c3) !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gamepadhomefriends_Title::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 0.72em;
+  margin-right: 0.45em;
+  vertical-align: 0.02em;
+  border-radius: 999px 3px 3px 999px;
+  background: var(--c2);
+}
+.gamepadhomefriends_FavoriteFriend,
+.gamepadhomefriends_InGameGame,
+.gamepadhomefriends_GoToFriends,
+.appactivityday_Event {
+  background: var(--slc-panel) !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 3px 22px 22px 3px !important;
+  box-shadow: inset 10px 0 0 var(--c4) !important;
+}
+.gamepadhomefriends_InGameGame { box-shadow: inset 10px 0 0 var(--c5) !important; }
+.gamepadhomefriends_GoToFriends {
+  background: var(--c4) !important;
+  color: var(--slc-ink) !important;
+  box-shadow: none !important;
+  letter-spacing: 0.1em;
+  justify-content: flex-end;
+}
+.gamepadhomefriends_GoToFriends * { color: var(--slc-ink) !important; }
+:is(.gamepadhomefriends_FavoriteFriend, .gamepadhomefriends_InGameGame,
+    .appactivityday_Event):is(.gpfocus, :focus, .gpfocuswithin) {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 10px 0 0 var(--c3) !important;
+}
+.gamepadhomefriends_GoToFriends:is(.gpfocus, :focus) {
+  background: var(--c3) !important;
+}
+.gamepadhomefriends_CoverImage,
+.gamepadhomefriends_CoverImageWrapper {
+  border-radius: 3px 14px 14px 3px !important;
+  overflow: hidden;
+}
+
+/* ── activity feed ───────────────────────────────────────────────── */
+.appactivityday_AppActivityDate {
+  color: var(--c5) !important;
+  letter-spacing: 0.14em;
+}
+.appactivityday_Rule {
+  height: 4px !important;
+  background: var(--c4) !important;
+  border: none !important;
+  border-radius: 3px 999px 999px 3px;
+  opacity: 0.6;
+}
+.appactivityday_ActorName {
+  letter-spacing: 0.03em;
 }
 
 /* ══ HOME: what's new ═══════════════════════════════════════════════ */
