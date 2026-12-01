@@ -5,6 +5,32 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.3.3 — 2026-11-30
+
+**Fixed**
+- **Home → Friends / Recommended shifted and clipped on scroll.**
+  v1.3.2 pulled anything tagged `gamepadtabbedpage_Right` inside a
+  docked tab row 210px left, to clear the RB/F7 glyph off the clock.
+  Steam also uses that class for tab content sliding in from the right,
+  so the whole page moved and was clipped. Reverted; the glyph fix
+  waits for a probe of the tab header row.
+- **Orange end-caps on game names** in "friends playing now" cards —
+  `gamepadhomefriends_Title` is the card's game name, not a section
+  heading. Caps are on `FriendsHeader` only.
+
+**Changed**
+- **Settings, LCARS pass.** Page list and content go to void; the list
+  is a sidebar of plates with coloured leading caps and rounded ends,
+  the current page a solid gold plate, focus a pale plate, and an
+  orange bar divides list from content. Separators are mauve bars.
+  Setting rows (`gamepaddialog_Field`) get the plate treatment
+  everywhere, not just in the QAM.
+
+**Tools**
+- `probe-page.js` also dumps every tab header row in full.
+- `check-selectors.py` accepts the literal `PageListColumn`,
+  `DialogContentTransition` and `Active`.
+
 ## v1.3.2 — 2026-11-30
 
 **Fixed**

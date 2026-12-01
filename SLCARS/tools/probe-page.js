@@ -28,11 +28,12 @@
     return s;
   };
   const out = [];
+  let maxDepth = 11;
   const walk = (el, d) => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0 && getComputedStyle(el).display === "none") return;
     out.push("  ".repeat(d) + box(el));
-    if (d >= 11 || el.tagName === "svg") return;
+    if (d >= maxDepth || el.tagName === "svg") return;
     const kids = [...el.children];
     // collapse long runs of same-shaped siblings (list rows, graph bars)
     for (let i = 0; i < kids.length; i++) {
@@ -48,5 +49,16 @@
   const hit = Object.entries(MAP).find(([, n]) => n === "gamepadui_MainNavMenuMainSplit");
   const split = hit ? document.querySelector("." + CSS.escape(hit[0])) : null;
   walk(split || root, 0);
+  // tabbed pages sit too deep for the overview: dump each tab header
+  // row (tabs, glyphs, spacers) on its own
+  const named = n => Object.entries(MAP).filter(([, v]) => v === n).map(([h]) => h);
+  maxDepth = 8;
+  for (const h of named("gamepadtabbedpage_TabHeaderRowWrapper")) {
+    for (const el of document.querySelectorAll("." + CSS.escape(h))) {
+      out.push("", "─── TAB HEADER ROW ───");
+      for (let a = el.parentElement, i = 0; a && i < 3; a = a.parentElement, i++) out.push("  ^ " + box(a));
+      walk(el, 0);
+    }
+  }
   return `viewport ${innerWidth}×${innerHeight}\n` + out.join("\n");
 })()

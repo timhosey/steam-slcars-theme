@@ -1,0 +1,497 @@
+<!doctype html><meta charset=utf-8><style>/* ==== shared.css ==== */
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — shared tokens, Steam variable overrides, primitives
+   Injected into every tab. Everything else builds on this file.
+
+   ── HOW SELECTORS WORK IN THIS THEME ───────────────────────────────
+   Steam's class names are opaque per-build hashes. Write READABLE
+   names — `.quickaccessmenu_Tab` — and CSS Loader (2.1+) rewrites them
+   to the current hash at load time from api.deckthemes.com's mapping.
+   A name not in that mapping silently matches nothing, so every
+   module_Name used here is checked with tools/check-selectors.py.
+
+   Valve's few hand-written classes (BasicUI, Panel, Focusable, gpfocus,
+   GamepadMode, ModalOverlayContent) are used as-is.
+
+   ── ENGINE ──────────────────────────────────────────────────────────
+   Steam's own stylesheets use relative colour syntax
+   (`rgb(from var(--x) r g b / 50%)`), so the embedded Chromium is 119+.
+   :is(), :has(), color-mix() and inset are all safe. The "CEF 85"
+   advice in older theming docs is long out of date.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── geometry (overridden by options/elbow-*.css) ── */
+  --slc-elbow:      56px;
+  --slc-elbow-in:   18px;
+  --slc-rail:      116px;
+  --slc-bar:        26px;
+  --slc-gap:         5px;
+  --slc-cap:    calc(var(--slc-bar) / 2);
+
+  /* ── palette slots: TNG fallback; palettes/*.css overrides all six ── */
+  --slc-void:   #000000;
+  --c1:         #ff9c5a;   /* peach  — primary plates           */
+  --c2:         #ff7700;   /* orange — structure / elbows       */
+  --c3:         #ffcc66;   /* gold   — selection / emphasis     */
+  --c4:         #cc99cc;   /* mauve  — secondary plates         */
+  --c5:         #7a9cff;   /* blue   — labels / metadata        */
+  --c6:         #cc6677;   /* salmon — warnings / destructive   */
+  --slc-fg:     #ffcf9a;   /* body text on void                 */
+  --slc-ink:    #1a0d00;   /* text printed ON a colour plate    */
+
+  --slc-panel:   rgba(255, 255, 255, 0.05);
+  --slc-panel-2: rgba(255, 255, 255, 0.10);
+  --slc-track:   rgba(255, 255, 255, 0.12);
+
+  /* Antonio first; Motiva / Twemoji / Noto after it purely for glyph
+     coverage — Antonio is Latin-only, so emoji, CJK and symbols fall
+     through to Steam's own faces instead of rendering as boxes. */
+  --slc-font: "Antonio", "Oswald", "Arial Narrow", Twemoji,
+              "Motiva Sans", "Noto Sans", "Noto Sans CJK JP", sans-serif;
+  /* LCARS uses one condensed face for everything, data included. Kept
+     as its own token so a readout face can be reintroduced later. */
+  --slc-mono: var(--slc-font);
+
+  --slc-case: uppercase;   /* "none" via options/mixedcase.css */
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   STEAM'S DESIGN SYSTEM, RE-POINTED AT THE PALETTE
+   Steam drives most of its colour from these variables (names taken
+   from a live dump of the client). Re-pointing them restyles UI we
+   never write a selector for — and because each value is derived from
+   --c1…--c6, the palette chooser recolours all of it.
+
+   Declared on several roots with !important: we don't control which
+   element Steam declares them on, and a declaration nearer the element
+   beats an inherited one regardless of order.
+   ══════════════════════════════════════════════════════════════════════ */
+:root, body, .BasicUI, .GamepadMode, .ModalOverlayContent {
+  /* type */
+  --font-family: var(--slc-font) !important;
+  --letter-spacing-1: 0.04em !important;
+  --letter-spacing-2: 0.04em !important;
+  --letter-spacing-3: 0.05em !important;
+  --heading-letter-spacing-4: 0.07em !important;
+  --heading-letter-spacing-5: 0.07em !important;
+  --heading-letter-spacing-6: 0.07em !important;
+  --heading-letter-spacing-7: 0.07em !important;
+  --heading-letter-spacing-8: 0.06em !important;
+  --heading-letter-spacing-9: 0.05em !important;
+
+  /* neutrals: Steam's grey ramp becomes the LCARS void, warmed a touch
+     toward the palette's structural colour so panels read as "console"
+     rather than "dark mode" */
+  --color-greyneutral-1:  var(--slc-void) !important;
+  --color-greyneutral-2:  color-mix(in srgb, var(--c2)  3%, #000) !important;
+  --color-greyneutral-3:  color-mix(in srgb, var(--c2)  5%, #000) !important;
+  --color-greyneutral-4:  color-mix(in srgb, var(--c2)  7%, #000) !important;
+  --color-greyneutral-5:  color-mix(in srgb, var(--c2)  9%, #000) !important;
+  --color-greyneutral-6:  color-mix(in srgb, var(--c2) 11%, #000) !important;
+  --color-greyneutral-7:  color-mix(in srgb, var(--c2) 14%, #000) !important;
+  --color-greyneutral-8:  color-mix(in srgb, var(--c2) 17%, #000) !important;
+  --color-greyneutral-9:  color-mix(in srgb, var(--c2) 22%, #000) !important;
+  --color-greyneutral-10: color-mix(in srgb, var(--slc-fg) 45%, #000) !important;
+  --color-greyneutral-11: color-mix(in srgb, var(--slc-fg) 62%, #000) !important;
+  --color-greyneutral-12: color-mix(in srgb, var(--slc-fg) 80%, #000) !important;
+
+  /* accent ramp: Steam aliases this to the greys; we give it the palette */
+  --color-accent-1:  color-mix(in srgb, var(--c2)  6%, #000) !important;
+  --color-accent-2:  color-mix(in srgb, var(--c2) 10%, #000) !important;
+  --color-accent-3:  color-mix(in srgb, var(--c2) 15%, #000) !important;
+  --color-accent-4:  color-mix(in srgb, var(--c2) 21%, #000) !important;
+  --color-accent-5:  color-mix(in srgb, var(--c2) 30%, #000) !important;
+  --color-accent-6:  color-mix(in srgb, var(--c2) 42%, #000) !important;
+  --color-accent-7:  color-mix(in srgb, var(--c2) 60%, #000) !important;
+  --color-accent-8:  var(--c2) !important;
+  --color-accent-9:  var(--c1) !important;
+  --color-accent-10: var(--c3) !important;
+  --color-accent-11: color-mix(in srgb, var(--c3) 70%, #fff) !important;
+  --color-accent-12: color-mix(in srgb, var(--c3) 40%, #fff) !important;
+  --color-accent-contrast: var(--slc-ink) !important;
+
+  /* Steam's signature blue is its focus / selection / slider colour.
+     LCARS selects in gold. */
+  --color-blue-7:  var(--c2) !important;
+  --color-blue-8:  var(--c3) !important;
+  --color-blue-9:  var(--c3) !important;
+  --color-blue-10: color-mix(in srgb, var(--c3) 80%, #fff) !important;
+  --color-blue-11: color-mix(in srgb, var(--c3) 65%, #fff) !important;
+  --left-track-color:        var(--c2) !important;
+  --virtualmenu-accent:      var(--c3) !important;
+  --virtualmenupointer-color:var(--c3) !important;
+  --edge-glow:               var(--c3) !important;
+  --award-base-color:        var(--c3) !important;
+  --color-rare:              var(--c3) !important;
+  --color-achievements-global-progress-common: var(--c5) !important;
+  --color-achievements-global-progress-rare:   var(--c3) !important;
+  --achievement-progress-bar-foreground:       var(--c3) !important;
+
+  /* surfaces */
+  --menu-background:   var(--slc-void) !important;
+  --background-dark:   var(--slc-void) !important;
+  --badge-border-color:var(--slc-void) !important;
+  --keycap-bg:         color-mix(in srgb, var(--c2) 14%, #000) !important;
+  --keycap-fg:         var(--slc-fg) !important;
+  --virtualmenu-bg:    var(--slc-void) !important;
+  --virtualmenu-bg-hover: color-mix(in srgb, var(--c3) 25%, #000) !important;
+
+  /* text */
+  --text-color:                  var(--slc-fg) !important;
+  --text-muted-color:            color-mix(in srgb, var(--slc-fg) 68%, #000) !important;
+  --color-text-light-title:      var(--slc-fg) !important;
+  --color-text-light-subtitle:   color-mix(in srgb, var(--slc-fg) 88%, #000) !important;
+  --color-text-light-body:       color-mix(in srgb, var(--slc-fg) 76%, #000) !important;
+  --color-text-light-description:color-mix(in srgb, var(--slc-fg) 66%, #000) !important;
+  --color-text-light-note:       color-mix(in srgb, var(--slc-fg) 46%, #000) !important;
+  --color-text-secondary:        color-mix(in srgb, var(--slc-fg) 55%, transparent) !important;
+}
+
+/* ── bundled face ───────────────────────────────────────────────────
+   Variable font, split by subset — one weight range per file. Run
+   tools/get-fonts.sh to populate fonts/.                              */
+@font-face {
+  font-family: "Antonio";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/themes_custom/SLCARS/fonts/Antonio-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+                 U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+                 U+FFFD;
+}
+@font-face {
+  font-family: "Antonio";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/themes_custom/SLCARS/fonts/Antonio-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+                 U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+                 U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+                 U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+body {
+  color: var(--slc-fg);
+  background-color: var(--slc-void);
+}
+
+/* ── one face, everywhere ────────────────────────────────────────────
+   Re-pointing --font-family isn't enough: many Steam components set
+   font-family: "Motiva Sans" directly in their own module CSS, and a
+   class rule beats inheritance. First screenshots showed exactly that
+   split — Antonio on inherited text, Motiva on tabs, headings and the
+   Steam menu. So it's enforced on every element. SVG icons don't use
+   fonts, so nothing visual is lost.                                   */
+body,
+body *:not(svg):not(svg *) {
+  font-family: var(--slc-font) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   HEADINGS — the Okuda treatment, on names verified against the mapping
+   ══════════════════════════════════════════════════════════════════════ */
+.gamepadtabbedpage_TabTitle,
+.quickaccessmenu_Title,
+.quickaccesscontrols_PanelSectionTitle,
+.appgrid_AppGridSectionLabel,
+.gamepadhomerecentgames_RecentGamesHeaderLabel,
+.gamepadhomewhatsnew_Title,
+.gamepaddialog_FieldLabel,
+.achievementslist_AchievementTitle,
+.downloads_SectionTitle,
+.homestorecarousel_Header {
+  text-transform: var(--slc-case);
+  letter-spacing: 0.07em;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   FOCUS
+   ⚠ .gpfocus only. Steam also puts .gpfocuswithin on every ANCESTOR of
+   the focused element; ringing that boxes the whole app.
+   ══════════════════════════════════════════════════════════════════════ */
+.gpfocus {
+  outline: none !important;
+}
+.gpfocuswithin {
+  box-shadow: none !important;
+}
+/* Steam draws focus as a separate ring element — recolour it */
+.focusring_FocusRing {
+  border-color: var(--c3) !important;
+  box-shadow: 0 0 0 2px var(--c3) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   PRIMITIVES
+   ══════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--slc-void); }
+::-webkit-scrollbar-thumb { background: var(--c4); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--c3); }
+
+@keyframes slc-pulse {
+  0%, 100% { width: 22%; }
+  50%      { width: 88%; }
+}
+.slc-live > i {
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: var(--c5);
+  animation: slc-pulse 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slc-live > i { animation: none; width: 62%; }
+}
+
+/* ==== palettes/tng.css ==== */
+/* TNG — the canonical Okudagram set. Peach, orange, gold, mauve. */
+:root {
+  --c1:     #ff9c5a;
+  --c2:     #ff7700;
+  --c3:     #ffcc66;
+  --c4:     #cc99cc;
+  --c5:     #7a9cff;
+  --c6:     #cc6677;
+  --slc-fg: #ffcf9a;
+  --slc-ink:#1a0d00;
+}
+
+/* ==== css/settings.css ==== */
+/* ══════════════════════════════════════════════════════════════════════
+   SLCARS — settings: paged dialog, radios, toggles, dropdowns, menus
+   Tabs: ui
+
+   Rows are gamepaddialog_Field — the same component the QAM uses, so
+   qam.css styles their base. This file adds the page shell and the
+   controls themselves.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── page shell ──────────────────────────────────────────────────────
+   Probed (v1.3.2, Settings → System):
+     gamepadpagedsettings_PagedSettingsDialog
+       .PageListColumn          244px, grey rgb(43,45,51)   ← literal
+       .DialogContentTransition  rest,  grey rgb(26,28,33)   ← literal
+   Both go to void. The page list becomes an LCARS sidebar: items are
+   plates with a coloured leading cap and a rounded right end, the
+   current page a solid gold plate, and an orange bar runs down the
+   column's right edge to divide list from content.                  */
+.gamepadpagedsettings_PagedSettingsDialog,
+.gamepadpage_GamepadPage,
+.gamepadpagedsettings_PagedSettingsDialog .PageListColumn,
+.gamepadpagedsettings_PagedSettingsDialog .DialogContentTransition {
+  background: var(--slc-void) !important;
+}
+.gamepadpagedsettings_PagedSettingsDialog .PageListColumn {
+  box-sizing: border-box !important;
+  padding-right: 14px !important;
+  box-shadow: inset -6px 0 0 var(--c2) !important;
+  border-radius: 0 0 0 0;
+}
+
+/* items: Steam's literal PagedSettingsDialog_PageListItem (single-
+   quoted so CSS Loader leaves the substring alone); _Icon / _Title
+   children are excluded */
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']) {
+  margin: 0 0 4px 0 !important;
+  background: var(--slc-panel) !important;
+  background-image: none !important;
+  border-radius: 3px 999px 999px 3px !important;
+  box-shadow: inset 8px 0 0 var(--c4) !important;
+  color: var(--slc-fg) !important;
+  letter-spacing: 0.08em;
+}
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']):nth-child(3n+2) {
+  box-shadow: inset 8px 0 0 var(--c5) !important;
+}
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']):nth-child(3n+3) {
+  box-shadow: inset 8px 0 0 var(--c1) !important;
+}
+/* current page: solid gold plate */
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']):is(
+    .Active, .gamepadpagedsettings_Active, .pagedsettings_Active) {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+  box-shadow: none !important;
+}
+/* focus: pale plate */
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']).gpfocus {
+  background: var(--slc-fg) !important;
+  color: var(--slc-ink) !important;
+  box-shadow: none !important;
+}
+.PageListColumn [class*='PageListItem']:is(.Active, .gamepadpagedsettings_Active,
+    .pagedsettings_Active, .gpfocus) :is(svg, [class*='PageListItem_']) {
+  color: var(--slc-ink) !important;
+  fill: currentColor;
+}
+.gamepadpagedsettings_Separator,
+.pagedsettings_PageListSeparator {
+  background: var(--c4) !important;
+  height: 4px !important;
+  border-radius: 3px 999px 999px 3px;
+  opacity: 0.8;
+}
+
+/* ── setting rows (gamepaddialog_Field) ──────────────────────────────
+   Same LCARS plate as the QAM and the friends cards: dark glass, a
+   coloured leading cap, rounded right end; focus turns the cap gold.
+   These were only styled in the QAM before (qam.css is QAM-only).  */
+.gamepaddialog_Field {
+  box-sizing: border-box;
+  max-width: 100%;
+  background: var(--slc-panel) !important;
+  border-radius: 3px 26px 26px 3px !important;
+  box-shadow: inset 8px 0 0 var(--c4) !important;
+}
+.gamepaddialog_Field:is(.gpfocus, .gpfocuswithin) {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 8px 0 0 var(--c3) !important;
+}
+.gamepaddialog_FieldLabel {
+  color: var(--slc-fg);
+  letter-spacing: 0.08em;
+}
+.gamepaddialog_FieldDescription {
+  color: var(--c5) !important;
+  letter-spacing: 0.04em;
+}
+
+/* ══ RADIO GROUPS ═══════════════════════════════════════════════════
+   One lozenge split into segments: square inner edges, round outer
+   ends, selected segment filled gold.                              */
+.radio_Group {
+  gap: 2px;
+}
+.radio_Button {
+  background: var(--slc-panel-2) !important;
+  color: var(--slc-fg) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.07em;
+  font-weight: 600;
+}
+.radio_Button:first-child {
+  border-top-left-radius: var(--slc-cap) !important;
+  border-bottom-left-radius: var(--slc-cap) !important;
+}
+.radio_Button:last-child {
+  border-top-right-radius: var(--slc-cap) !important;
+  border-bottom-right-radius: var(--slc-cap) !important;
+}
+.radio_Button.radio_Active {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+}
+.radio_Button.gpfocus {
+  box-shadow: inset 0 0 0 3px var(--c1) !important;
+}
+
+/* ══ TOGGLES ════════════════════════════════════════════════════════ */
+.gamepaddialog_ToggleRail {
+  background: var(--slc-track) !important;
+  border: none !important;
+}
+.gamepaddialog_Toggle.gamepaddialog_On .gamepaddialog_ToggleRail {
+  background: var(--c3) !important;
+}
+.gamepaddialog_ToggleSwitch {
+  background: var(--c1) !important;
+  border: none !important;
+}
+.gamepaddialog_Toggle.gamepaddialog_On .gamepaddialog_ToggleSwitch {
+  background: var(--slc-ink) !important;
+}
+
+/* ══ DROPDOWNS ══════════════════════════════════════════════════════ */
+.gamepaddropdown_DropDownControlButton {
+  background: var(--c4) !important;
+  color: var(--slc-ink) !important;
+  border: none !important;
+  border-radius: var(--slc-cap) !important;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.gamepaddropdown_DropDownControlButton.gpfocus {
+  background: var(--c3) !important;
+}
+
+/* ══ BUTTONS ════════════════════════════════════════════════════════ */
+.gamepaddialog_Button {
+  background: var(--c1) !important;
+  color: var(--slc-ink) !important;
+  border: none !important;
+  border-radius: var(--slc-cap) !important;
+  text-transform: var(--slc-case);
+  letter-spacing: 0.09em;
+  font-weight: 600;
+}
+.gamepaddialog_Button.gpfocus {
+  background: var(--c3) !important;
+}
+
+/* ══ CONTEXT MENUS (the ⋯ / options popups) ═════════════════════════ */
+.gamepadcontextmenu_BasicContextMenuContainer,
+.gamepadcontextmenu_contextMenu {
+  background: var(--slc-void) !important;
+  border: none !important;
+  border-left: 5px solid var(--c2);
+  border-radius: 20px 4px 4px 20px;
+  overflow: hidden;
+}
+.gamepadcontextmenu_BasicContextMenuHeader,
+.gamepadcontextmenu_MenuSectionHeader {
+  font-family: var(--slc-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c5);
+}
+.gamepadcontextmenu_contextMenuItem {
+  background: var(--slc-panel);
+  color: var(--slc-fg);
+  border-radius: 2px 14px 14px 2px;
+  margin-bottom: 3px;
+  text-transform: var(--slc-case);
+}
+.gamepadcontextmenu_contextMenuItem.gpfocus,
+.gamepadcontextmenu_contextMenuItem.gamepadcontextmenu_Focused {
+  background: var(--c3) !important;
+  color: var(--slc-ink) !important;
+}
+.gamepadcontextmenu_Destructive {
+  color: var(--c6) !important;
+}
+.gamepadcontextmenu_ContextMenuSeparator {
+  background: var(--c4) !important;
+  opacity: 0.4;
+}
+
+/* ══ MODAL DIALOGS ══════════════════════════════════════════════════ */
+.gamepaddialog_ModalPosition .gamepaddialog_GamepadDialogContent {
+  background: var(--slc-void) !important;
+  border-left: 6px solid var(--c2);
+  border-radius: 28px 6px 6px 28px;
+}
+
+/* ══ TEXT INPUTS ════════════════════════════════════════════════════ */
+.gamepaddialog_BasicTextInput {
+  background: var(--slc-panel-2) !important;
+  color: var(--slc-fg) !important;
+  border: none !important;
+  border-radius: 3px 16px 16px 3px !important;
+  font-family: var(--slc-font);
+  letter-spacing: 0.05em;
+}
+
+body{margin:0;background:#000} .PageListColumn{width:244px;background:rgb(43,45,51)} .DialogContentTransition{flex:1;background:rgb(26,28,33);padding:30px}
+.gamepaddialog_Field{padding:16px 20px;margin-bottom:8px;background:rgb(35,38,46)}</style>
+<div class="gamepadpagedsettings_PagedSettingsDialog" style="display:flex;height:500px;width:1100px">
+<div class="PageListColumn" style="padding-top:40px"><div class="PagedSettingsDialog_PageListItem Active" style="padding:10px 16px;display:flex;gap:10px"><div class="PageListItem_Icon">⚙</div><div class="PageListItem_Title">System</div></div><div class="PagedSettingsDialog_PageListItem" style="padding:10px 16px;display:flex;gap:10px"><div class="PageListItem_Icon">⚙</div><div class="PageListItem_Title">Internet</div></div><div class="PagedSettingsDialog_PageListItem gpfocus" style="padding:10px 16px;display:flex;gap:10px"><div class="PageListItem_Icon">⚙</div><div class="PageListItem_Title">Storage</div></div><div class="PagedSettingsDialog_PageListItem" style="padding:10px 16px;display:flex;gap:10px"><div class="PageListItem_Icon">⚙</div><div class="PageListItem_Title">Display</div></div><div class="PagedSettingsDialog_PageListItem" style="padding:10px 16px;display:flex;gap:10px"><div class="PageListItem_Icon">⚙</div><div class="PageListItem_Title">Audio</div></div><div class="gamepadpagedsettings_Separator"></div></div>
+<div class="DialogContentTransition"><div class="gamepaddialog_Field"><div class="gamepaddialog_FieldLabel">Select preferred language</div></div>
+<div class="gamepaddialog_Field gpfocuswithin"><div class="gamepaddialog_FieldLabel">Software updates</div><div class="gamepaddialog_FieldDescription">Up to date</div></div></div></div>

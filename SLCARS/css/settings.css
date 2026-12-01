@@ -7,25 +7,94 @@
    controls themselves.
    ══════════════════════════════════════════════════════════════════════ */
 
-/* ── page shell ──────────────────────────────────────────────────── */
+/* ── page shell ──────────────────────────────────────────────────────
+   Probed (v1.3.2, Settings → System):
+     gamepadpagedsettings_PagedSettingsDialog
+       .PageListColumn          244px, grey rgb(43,45,51)   ← literal
+       .DialogContentTransition  rest,  grey rgb(26,28,33)   ← literal
+   Both go to void. The page list becomes an LCARS sidebar: items are
+   plates with a coloured leading cap and a rounded right end, the
+   current page a solid gold plate, and an orange bar runs down the
+   column's right edge to divide list from content.                  */
 .gamepadpagedsettings_PagedSettingsDialog,
-.gamepadpage_GamepadPage {
+.gamepadpage_GamepadPage,
+.gamepadpagedsettings_PagedSettingsDialog .PageListColumn,
+.gamepadpagedsettings_PagedSettingsDialog .DialogContentTransition {
   background: var(--slc-void) !important;
 }
+.gamepadpagedsettings_PagedSettingsDialog .PageListColumn {
+  box-sizing: border-box !important;
+  padding-right: 14px !important;
+  box-shadow: inset -6px 0 0 var(--c2) !important;
+  border-radius: 0 0 0 0;
+}
 
-/* left-hand page list: lozenge plates
-   (pagedsettings_Active marks the current page) */
-.gamepadpagedsettings_PagedSettingsDialog .Panel.Focusable.gpfocus,
-.pagedsettings_Active {
+/* items: Steam's literal PagedSettingsDialog_PageListItem (single-
+   quoted so CSS Loader leaves the substring alone); _Icon / _Title
+   children are excluded */
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']) {
+  margin: 0 0 4px 0 !important;
+  background: var(--slc-panel) !important;
+  background-image: none !important;
+  border-radius: 3px 999px 999px 3px !important;
+  box-shadow: inset 8px 0 0 var(--c4) !important;
+  color: var(--slc-fg) !important;
+  letter-spacing: 0.08em;
+}
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']):nth-child(3n+2) {
+  box-shadow: inset 8px 0 0 var(--c5) !important;
+}
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']):nth-child(3n+3) {
+  box-shadow: inset 8px 0 0 var(--c1) !important;
+}
+/* current page: solid gold plate */
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']):is(
+    .Active, .gamepadpagedsettings_Active, .pagedsettings_Active) {
   background: var(--c3) !important;
   color: var(--slc-ink) !important;
-  border-radius: 3px var(--slc-cap) var(--slc-cap) 3px;
+  box-shadow: none !important;
+}
+/* focus: pale plate */
+.PageListColumn [class*='PageListItem']:not([class*='PageListItem_']).gpfocus {
+  background: var(--slc-fg) !important;
+  color: var(--slc-ink) !important;
+  box-shadow: none !important;
+}
+.PageListColumn [class*='PageListItem']:is(.Active, .gamepadpagedsettings_Active,
+    .pagedsettings_Active, .gpfocus) :is(svg, [class*='PageListItem_']) {
+  color: var(--slc-ink) !important;
+  fill: currentColor;
 }
 .gamepadpagedsettings_Separator,
 .pagedsettings_PageListSeparator {
   background: var(--c4) !important;
-  height: 3px;
-  opacity: 0.5;
+  height: 4px !important;
+  border-radius: 3px 999px 999px 3px;
+  opacity: 0.8;
+}
+
+/* ── setting rows (gamepaddialog_Field) ──────────────────────────────
+   Same LCARS plate as the QAM and the friends cards: dark glass, a
+   coloured leading cap, rounded right end; focus turns the cap gold.
+   These were only styled in the QAM before (qam.css is QAM-only).  */
+.gamepaddialog_Field {
+  box-sizing: border-box;
+  max-width: 100%;
+  background: var(--slc-panel) !important;
+  border-radius: 3px 26px 26px 3px !important;
+  box-shadow: inset 8px 0 0 var(--c4) !important;
+}
+.gamepaddialog_Field:is(.gpfocus, .gpfocuswithin) {
+  background: var(--slc-panel-2) !important;
+  box-shadow: inset 8px 0 0 var(--c3) !important;
+}
+.gamepaddialog_FieldLabel {
+  color: var(--slc-fg);
+  letter-spacing: 0.08em;
+}
+.gamepaddialog_FieldDescription {
+  color: var(--c5) !important;
+  letter-spacing: 0.04em;
 }
 
 /* ══ RADIO GROUPS ═══════════════════════════════════════════════════

@@ -728,14 +728,16 @@ body *:not(svg):not(svg *) {
    were Steam's square grey boxes with a square grey focus frame. Now
    LCARS plates: dark glass, coloured leading cap, rounded right end;
    focus turns the cap gold and lifts the glass.                      */
-.gamepadhomefriends_Title,
 .gamepadhomefriends_FriendsHeader {
   color: var(--c3) !important;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.gamepadhomefriends_Title::before {
+/* end-cap on the SECTION headings only — gamepadhomefriends_Title is
+   also each game's name inside a "playing now" card (v1.3.1 capped
+   those too) */
+.gamepadhomefriends_FriendsHeader::before {
   content: "";
   display: inline-block;
   width: 34px;

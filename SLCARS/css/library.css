@@ -114,21 +114,6 @@
   box-shadow: inset 0 0 0 0.16em var(--c3) !important;
 }
 
-/* ── shoulder-button glyphs vs the header ──────────────────────────
-   On pages whose tab row docks into the header band when you scroll
-   (Home's What's New / Friends / Recommended, a game's Activity /
-   Your Stuff …), the right-hand glyph (RB / F7) lands on the header's
-   clock cluster. Steam marks the docked row "Floating"; there, the
-   right glyph is pulled left, clear of the cluster. The undocked row
-   (Library) sits below the header and is left alone.
-   Not probed — inferred from the class names. If the glyph doesn't
-   move, run tools/probe-page.js with the row docked.                */
-:root { --slc-hdr-clear: 210px; }
-:is(.gamepadtabbedpage_Floating, .gamepadtabbedpage_Floating *):is(
-    .gamepadtabbedpage_Right, .gamepadtabbedpage_RightAddon) {
-  transform: translateX(calc(-1 * var(--slc-hdr-clear))) !important;
-}
-
 /* ══ HOME: recent games row ═════════════════════════════════════════ */
 /* LCARS section headings: a rounded end-cap plate, then the label.
    Drawn as an inline pseudo on the label itself, so it doesn't depend
@@ -158,14 +143,16 @@
    were Steam's square grey boxes with a square grey focus frame. Now
    LCARS plates: dark glass, coloured leading cap, rounded right end;
    focus turns the cap gold and lifts the glass.                      */
-.gamepadhomefriends_Title,
 .gamepadhomefriends_FriendsHeader {
   color: var(--c3) !important;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.gamepadhomefriends_Title::before {
+/* end-cap on the SECTION headings only — gamepadhomefriends_Title is
+   also each game's name inside a "playing now" card (v1.3.1 capped
+   those too) */
+.gamepadhomefriends_FriendsHeader::before {
   content: "";
   display: inline-block;
   width: 34px;
