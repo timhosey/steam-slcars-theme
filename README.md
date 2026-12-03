@@ -313,9 +313,39 @@ there while 8080 is working fine all along.
 
 #### The easy way — no browser
 
-The tools aren't deployed by the installers, so copy `SLCARS/tools/`
-across first. Then, on the machine Steam is running on, with the screen
-you care about open:
+Both installers copy the tools to `~/.local/share/slcars/tools` on the
+Steam machine (outside the theme folder, refreshed on every install) and
+link a `slcars-probe` command into `~/.local/bin`. With the screen you
+care about open:
+
+```bash
+slcars-probe
+```
+
+lists the probes, and
+
+```bash
+slcars-probe page
+```
+
+runs one and writes `slcars-page.txt` to the current folder (`-o` picks
+another name). The probes:
+
+| name | what it reports |
+|---|---|
+| `page` | the content area's tree with readable class names, box sizes, colours, radii; plus every tab header row |
+| `point` | everything drawn at a spot, top first, pseudo-elements and `pointer-events: none` layers included (edit `POINTS`) |
+| `menus` | the Steam menu's and QAM's box model |
+| `hero` | the home backdrop, sampled over 12 s |
+| `avatar` | the header avatar and what could trap or clip it |
+| `classes` | the full class dump below (`dump-classes.js`) |
+
+Readable names come from the deckthemes class mapping: the cached copy
+from `check-selectors.py`, else CSS Loader's own copy, else a fresh
+download of the public table.
+
+Underneath, `slcars-probe` runs `cef-dump.py`, which you can also call
+directly:
 
 ```bash
 python3 SLCARS/tools/cef-dump.py

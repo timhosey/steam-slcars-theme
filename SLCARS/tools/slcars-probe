@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────
+# SLCARS — run a probe against Steam's UI
+#
+#   slcars-probe              list the probes
+#   slcars-probe page         run probe-page.js   → ./slcars-page.txt
+#   slcars-probe point        run probe-point.js  → ./slcars-point.txt
+#   slcars-probe classes      run dump-classes.js → ./slcars-classes.txt
+#   slcars-probe page -o x.txt   (any extra args go to cef-dump.py)
+#
+# Installed to ~/.local/bin by install-local.sh / install.sh, with the
+# tools themselves in ~/.local/share/slcars/tools — so new probes arrive
+# with every install. Run it with the screen you want probed open.
+# ─────────────────────────────────────────────────────────────────────
+set -euo pipefail
+
+TOOLS="${SLCARS_TOOLS:-$HOME/.local/share/slcars/tools}"
+# running straight from the repo works too
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+[ -f "$here/cef-dump.py" ] && TOOLS="$here"
+
+if [ ! -f "$TOOLS/cef-dump.py" ]; then
+  echo "✗ tools not found in $TOOLS — run ./install-local.sh from the repo." >&2
+  exit 1
+fi
+
+name="${1:-}"
+if [ -z "$name" ]; then
+  echo "probes in $TOOLS:"
+  for f in "$TOOLS"/probe-*.js; do
+    n="$(basename "$f" .js)"; n="${n#probe-}"
+    printf '  %-10s %s\n' "$n" "$(sed -n 's/^\/\* SLCARS — \(.*\)\.$/\1/p;s/^\/\* SLCARS — \(.*\)$/\1/p' "$f" | head -1)"
+  done
+  echo "  classes    full class dump (dump-classes.js)"
+  echo
+  echo "usage: slcars-probe NAME [-o file]"
+  exit 0
+fi
+shift
+
+if [ "$name" = "classes" ]; then
+  script="$TOOLS/dump-classes.js"
+else
+  script="$TOOLS/probe-$name.js"
+fi
+if [ ! -f "$script" ]; then
+  echo "✗ no probe called '$name' — run slcars-probe with no arguments to list them." >&2
+  exit 1
+fi
+
+# default output name unless the caller passed -o
+out=(-o "slcars-$name.txt")
+for a in "$@"; do [ "$a" = "-o" ] || [ "$a" = "--out" ] && out=(); done
+
+exec python3 "$TOOLS/cef-dump.py" --script "$script" "${out[@]}" "$@"

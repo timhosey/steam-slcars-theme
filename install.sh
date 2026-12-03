@@ -50,6 +50,14 @@ rsync -az --delete \
   --exclude '.DS_Store' --exclude 'tools' --exclude '__pycache__' \
   SLCARS/ "$TARGET:homebrew/themes/SLCARS/"
 
+# probe tools: outside the theme folder, refreshed on every deploy,
+# runnable on the target as `slcars-probe NAME`
+echo "→ tools  → $TARGET:~/.local/share/slcars/tools"
+ssh "$TARGET" 'mkdir -p ~/.local/share/slcars/tools ~/.local/bin'
+rsync -az --delete --exclude '.DS_Store' --exclude '__pycache__' --exclude '.cache' \
+  SLCARS/tools/ "$TARGET:.local/share/slcars/tools/"
+ssh "$TARGET" 'ln -sf ~/.local/share/slcars/tools/slcars-probe ~/.local/bin/slcars-probe'
+
 if [ -f "audio/SLCARS/pack.json" ]; then
   # sounds/ is the drop folder; the pack's sfx/ is assembled from it at
   # deploy time so there's only ever one copy of each file under
@@ -89,3 +97,4 @@ echo "✓ deployed."
 echo "  Big Picture → Quick Access (Ctrl+2) → Decky (plug icon)"
 echo "    → CSS Loader → scroll to the bottom → Refresh → enable SLCARS"
 echo "    → Audio Loader → select the SLCARS pack"
+echo "  Probes (on $TARGET): slcars-probe   (lists them)"

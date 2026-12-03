@@ -5,6 +5,21 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.3.5 — 2026-12-03
+
+No change to the theme's look.
+
+**Added**
+- **Installers deploy the probe tools.** `install-local.sh` and
+  `install.sh` copy `SLCARS/tools/` to `~/.local/share/slcars/tools`
+  (outside the theme folder, refreshed every install) and link
+  `slcars-probe` into `~/.local/bin`. `slcars-probe` lists the probes;
+  `slcars-probe page` runs one and writes `slcars-page.txt`.
+- `cef-dump.py` finds the class mapping in its cache, then CSS Loader's
+  copy, then downloads the public table — so the name-resolving probes
+  work on a machine that has never run `check-selectors.py`. Its
+  "can't connect" hint points at the installed `cef-doctor.sh`.
+
 ## v1.3.4 — 2026-12-03
 
 **Fixed**

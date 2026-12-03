@@ -36,6 +36,22 @@ mkdir -p "$THEMES"
 rsync -a --delete --exclude '.DS_Store' --exclude 'tools' --exclude '__pycache__' \
   SLCARS/ "$THEMES/SLCARS/"
 
+# ── probe tools ────────────────────────────────────────────────────
+# Kept out of the theme folder (CSS Loader doesn't need them). Every
+# install refreshes them, so new probes arrive without copying, and
+# `slcars-probe NAME` runs one from anywhere.
+TOOLS_DIR="$HOME/.local/share/slcars/tools"
+BIN_DIR="$HOME/.local/bin"
+echo "→ tools  → $TOOLS_DIR"
+mkdir -p "$TOOLS_DIR" "$BIN_DIR"
+rsync -a --delete --exclude '.DS_Store' --exclude '__pycache__' --exclude '.cache' \
+  SLCARS/tools/ "$TOOLS_DIR/"
+ln -sf "$TOOLS_DIR/slcars-probe" "$BIN_DIR/slcars-probe"
+case ":$PATH:" in
+  *":$BIN_DIR:"*) ;;
+  *) echo "· $BIN_DIR isn't on your PATH — run probes as $BIN_DIR/slcars-probe" ;;
+esac
+
 # ── sound pack ─────────────────────────────────────────────────────
 if [ -f audio/SLCARS/pack.json ]; then
   if compgen -G "sounds/*" > /dev/null; then
@@ -73,3 +89,4 @@ echo "✓ installed."
 echo "  Big Picture → Quick Access (Ctrl+2) → Decky (plug icon)"
 echo "    → CSS Loader → scroll to the bottom → Refresh → enable SLCARS"
 echo "    → Audio Loader → select the SLCARS pack"
+echo "  Probes: slcars-probe   (lists them)"

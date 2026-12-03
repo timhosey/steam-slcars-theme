@@ -196,9 +196,10 @@ def fail_message(host, ports):
         "       create it by hand if not, then restart Steam again\n"
         "    5. nothing else has taken port 8080 (Syncthing is a known\n"
         "       offender):  ss -ltnp | grep 8080\n\n"
-        "  For a full read-out:  bash SLCARS/tools/cef-doctor.sh\n"
+        "  For a full read-out:  bash %s\n"
         % (host, "" if len(ports) == 1 else "s",
-           ", ".join(str(p) for p in ports))
+           ", ".join(str(p) for p in ports),
+           os.path.join(HERE, "cef-doctor.sh"))
     )
 
 
@@ -232,6 +233,34 @@ def evaluate(ws_url, expression):
         ws.close()
 
 
+MAPPING_URL = "https://api.deckthemes.com/stable.json"
+
+
+def load_mapping():
+    """The class mapping (readable name → hashes), from the first of:
+    tools/.cache/stable.json (check-selectors.py's cache), CSS Loader's
+    own copy in ~/homebrew/themes, or a fresh download into the cache.
+    It's the public deckthemes table; nothing about this machine is sent."""
+    cache = os.path.join(HERE, ".cache", "stable.json")
+    for path in (cache, os.path.expanduser("~/homebrew/themes/css_translations.json")):
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+            if isinstance(data, dict) and data and all(isinstance(v, list) for v in list(data.values())[:50]):
+                return data
+        except (OSError, ValueError):
+            pass
+    print("· no class mapping cached — fetching %s" % MAPPING_URL)
+    import urllib.request
+    req = urllib.request.Request(MAPPING_URL, headers={"User-Agent": "slcars-probe"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        raw = r.read()
+    data = json.loads(raw)
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    with open(cache, "wb") as f:
+        f.write(raw)
+    return data
+
+
 def main():
     ap = argparse.ArgumentParser(description="Dump Steam UI class names via CDP.")
     ap.add_argument("--host", default="localhost",
@@ -254,11 +283,8 @@ def main():
     expression = open(args.script, encoding="utf-8").read()
     if "__SLC_MAP__" in expression:
         # hash → readable module name, from the cached class mapping
-        cache = os.path.join(HERE, ".cache", "stable.json")
-        if not os.path.isfile(cache):
-            raise SystemExit("✗ %s missing — run tools/check-selectors.py --refresh first" % cache)
         table = {}
-        for names in json.load(open(cache, encoding="utf-8")).values():
+        for names in load_mapping().values():
             readable = next((n for n in names[:-1]
                              if re.fullmatch(r"[a-z][a-z0-9]*_[A-Za-z][A-Za-z0-9-]*", n)
                              and not n.endswith("_")), None)
