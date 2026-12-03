@@ -281,11 +281,26 @@
 .searchbar_SearchBox {
   text-indent: 14px !important;
 }
-.searchbar_WhiteBackground {
+/* Steam tags BOTH the field and the text input with WhiteBackground
+   (point probe, v1.3.3). Only the field draws the lozenge and its cap;
+   on the 40px input the cap became a second rounded orange blob next
+   to the magnifier. The input is always clear and borderless.       */
+.searchbar_WhiteBackground:not(input):not(.searchbar_SearchBox) {
   background: color-mix(in srgb, var(--c2) 10%, #000) !important;
   border: none !important;
   border-left: 14px solid var(--c2) !important;
   border-radius: var(--slc-cap) !important;
+}
+.searchbar_SearchBox,
+.searchbar_SearchBox.searchbar_WhiteBackground {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* Steam paints the container behind the field 30% white */
+.searchbar_SearchAndTitleContainer {
+  background: transparent !important;
 }
 .searchbar_SearchBox,
 .searchbar_SearchBox input,

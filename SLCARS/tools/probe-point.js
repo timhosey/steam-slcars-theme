@@ -21,10 +21,20 @@
   const out = [`viewport ${innerWidth}×${innerHeight}`];
   for (const [x, y] of POINTS) {
     out.push("", `─── at ${x},${y} ───`);
-    for (const el of document.elementsFromPoint(x, y).slice(0, 12)) {
+    // elementsFromPoint skips pointer-events:none layers (icons,
+    // decorations), so also scan every element whose box covers the point
+    const hit = new Set(document.elementsFromPoint(x, y).slice(0, 12));
+    for (const el of document.querySelectorAll("body *")) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+          && getComputedStyle(el).pointerEvents === "none") hit.add(el);
+    }
+    for (const el of hit) {
       const c = getComputedStyle(el);
       let s = `${name(el)}  ${rect(el)} bg=${c.backgroundColor} op=${c.opacity}`;
       if (el.tagName === "svg" || el.closest("svg")) s += ` fill=${c.fill} color=${c.color}`;
+      if (c.pointerEvents === "none") s += " [pe:none]";
+      if (c.borderLeftWidth !== "0px") s += ` borderL=${c.borderLeftWidth} ${c.borderLeftColor}`;
       const t = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(" ").slice(0, 40);
       if (t) s += `  "${t}"`;
       out.push(s);

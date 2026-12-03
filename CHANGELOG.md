@@ -5,6 +5,20 @@ that ships, so CSS Loader's theme list shows which build is installed.
 Patch = fixes and tweaks, minor = new surfaces or options, major =
 breaking changes to patches/options.
 
+## v1.3.4 — 2026-12-03
+
+**Fixed**
+- **Orange blob beside the search magnifier.** Steam tags the search
+  text input with `searchbar_WhiteBackground` as well as the field
+  behind it, so the input drew its own rounded orange end-cap next to
+  the field's. The cap now applies to the field only; the input is
+  always clear and borderless. Steam's 30%-white wash on the search
+  container is cleared too.
+
+**Tools**
+- `probe-point.js` also lists `pointer-events: none` layers (icons,
+  decorations), which `elementsFromPoint` skips, and shows left borders.
+
 ## v1.3.3 — 2026-11-30
 
 **Fixed**
